@@ -1,0 +1,13 @@
+
+{
+  "appId": "com.cheema.arenalive",
+  "appName": "ARENA LIVE",
+  "webDir": "www",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
+}
+

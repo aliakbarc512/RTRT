@@ -1,0 +1,2865 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ARENA LIVE Ã¢â‚¬â€ Live Stream & PK Battle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            obsidian: '#09090f',
+            card: '#13131f',
+            cardHover: '#1b1b2b',
+            neonPink: '#ff2a85',
+            neonPurple: '#8b5cf6',
+            neonGold: '#fbbf24',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body {
+      background-color: #050508;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    /* Custom scrollbar hiding for sleek mobile feel */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Neon & Glassmorphism utilities */
+    .glass {
+      background: rgba(19, 19, 31, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-strong {
+      background: rgba(12, 12, 22, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Running Lion & Gift Full-Room Animation */
+    @keyframes runAcross {
+      0% { transform: translateX(-110%) scale(0.85); opacity: 0; }
+      15% { opacity: 1; }
+      50% { transform: translateX(0%) scale(1.15); }
+      85% { opacity: 1; }
+      100% { transform: translateX(115%) scale(0.95); opacity: 0; }
+    }
+    .animate-lion-run {
+      animation: runAcross 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes slideBanner {
+      0% { transform: translateX(-120%); opacity: 0; }
+      12% { transform: translateX(0); opacity: 1; }
+      88% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(-120%); opacity: 0; }
+    }
+    .animate-gift-banner {
+      animation: slideBanner 4.5s ease-in-out forwards;
+    }
+
+    /* Floating Hearts */
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7) rotate(0deg); opacity: 1; }
+      50% { transform: translateY(-110px) scale(1.1) rotate(12deg); opacity: 0.9; }
+      100% { transform: translateY(-230px) scale(0.9) rotate(-12deg); opacity: 0; }
+    }
+    .floating-heart {
+      position: absolute;
+      bottom: 85px;
+      right: 22px;
+      pointer-events: none;
+      animation: floatUp 2.2s ease-out forwards;
+      z-index: 40;
+    }
+
+    /* Speaking Mic Pulse Ring */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 42, 133, 0.7); }
+      70% { transform: scale(1.03); box-shadow: 0 0 0 12px rgba(255, 42, 133, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 42, 133, 0); }
+    }
+    .speaking-ring {
+      animation: pulseRing 1.6s infinite;
+    }
+
+    /* Animated Live Stream Background Simulation */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .live-bg-animated {
+      background: linear-gradient(-45deg, #1a0b2e, #2d114d, #0f172a, #3b0764);
+      background-size: 400% 400%;
+      animation: gradientShift 10s ease infinite;
+    }
+    #live-camera-feed, #pk-battle-arena, #btn-host-battle { display: none !important; }
+  </style>
+</head>
+<body class="flex justify-center min-h-screen bg-[#040407]">
+
+  <!-- Main Mobile App Container (430px centered on desktop, 100% on mobile) -->
+  <div id="app" class="relative w-full max-w-[430px] min-h-screen bg-obsidian shadow-2xl shadow-purple-950/30 overflow-hidden flex flex-col border-x border-white/5">
+
+    <!-- ==================== TOAST / MESSAGE BOX ==================== -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[390px] pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- ==================== 1. AUTHENTICATION SCREEN ==================== -->
+    <div id="screen-auth" class="flex-1 flex flex-col justify-between p-6 live-bg-animated relative overflow-y-auto">
+      <div class="pt-6 text-center">
+        <!-- Secret Admin Trigger: Tap Logo 5 Times -->
+        <div id="auth-logo-trigger" onclick="handleSecretTap()" class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-tr from-neonPink via-purple-600 to-amber-400 p-0.5 shadow-lg shadow-pink-500/30 cursor-pointer select-none active:scale-95 transition">
+          <div class="w-full h-full bg-obsidian rounded-[22px] flex items-center justify-center">
+            <i class="fa-solid fa-fire-flame-curved text-4xl text-transparent bg-clip-text bg-gradient-to-tr from-neonPink to-amber-400"></i>
+          </div>
+        </div>
+        <h1 class="mt-4 text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-pink-200 to-purple-300">ARENA LIVE</h1>
+        <p class="text-xs text-slate-400 mt-1">Live Voice Rooms Ã¢â‚¬Â¢ Real-time Audio</p>
+      </div>
+
+      <div class="glass rounded-3xl p-5 my-6 shadow-xl">
+        <div class="text-center mb-5">
+          <h2 class="text-lg font-extrabold">Welcome to ARENA LIVE</h2>
+          <p class="text-xs text-slate-400 mt-1">Sign in or create your account securely with Google.</p>
+        </div>
+        <button type="button" onclick="signInWithGoogle()" class="w-full py-3.5 rounded-2xl bg-white text-slate-900 font-bold text-sm flex items-center justify-center gap-3 shadow-md active:scale-98 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+        <p class="text-[11px] text-slate-400 text-center mt-4">New accounts start with 0 Coins.</p>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-500 pb-2">By continuing, you agree to ARENA LIVE Terms & Live Guidelines.</p>
+    </div>
+
+    <!-- ==================== 2. MAIN APP SHELL (HOME / WALLET / WITHDRAW / PROFILE) ==================== -->
+    <div id="main-shell" class="hidden flex-1 flex flex-col h-screen">
+      
+      <!-- Top Header with 3-Line Menu Button -->
+      <header class="sticky top-0 z-30 glass-strong px-4 py-3 flex items-center justify-between border-b border-white/10">
+        <!-- 3-Line Hamburger Menu Button -->
+        <button onclick="toggleDrawer(true)" class="w-10 h-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex flex-col items-center justify-center gap-1.5 active:scale-95 transition" aria-label="Menu">
+          <span class="w-5 h-0.5 bg-white rounded-full"></span>
+          <span class="w-4 h-0.5 bg-neonPink rounded-full self-start ml-2.5"></span>
+          <span class="w-5 h-0.5 bg-white rounded-full"></span>
+        </button>
+
+        <!-- Brand Title (Secret 5-tap trigger also works here!) -->
+        <div onclick="handleSecretTap()" class="flex items-center gap-2 cursor-pointer select-none">
+          <div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-neonPink to-amber-400 flex items-center justify-center">
+            <i class="fa-solid fa-fire text-xs text-white"></i>
+          </div>
+          <span class="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-pink-200">ARENA LIVE</span>
+        </div>
+
+        <!-- Quick Wallet Pill -->
+        <button onclick="navigateTo('wallet')" class="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 flex items-center gap-1.5 active:scale-95 transition">
+          <i class="fa-solid fa-coins text-amber-400 text-xs"></i>
+          <span id="header-coins-badge" class="text-xs font-extrabold text-amber-300">0</span>
+        </button>
+      </header>
+
+      <!-- 3-Line Slide-Out Drawer -->
+      <div id="side-drawer-overlay" onclick="toggleDrawer(false)" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs hidden transition-opacity"></div>
+      <aside id="side-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-[285px] max-w-[82vw] bg-[#0e0e18] border-r border-white/10 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-5">
+        <div>
+          <!-- Drawer Top Profile Info -->
+          <div class="flex items-center justify-between pb-4 border-b border-white/10">
+            <div class="flex items-center gap-3">
+              <img id="drawer-dp" src="" class="w-12 h-12 rounded-2xl object-cover border-2 border-neonPink" alt="DP" />
+              <div>
+                <h4 id="drawer-name" class="font-bold text-sm text-white truncate max-w-[140px]">User</h4>
+                <p id="drawer-id" class="text-[11px] text-slate-400">ID: 10001</p>
+              </div>
+            </div>
+            <button onclick="toggleDrawer(false)" class="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+
+          <!-- Balance & Coins Card (Balance on top, Coins directly below) -->
+          <div class="mt-4 p-4 rounded-2xl bg-gradient-to-br from-purple-900/60 via-pink-900/40 to-amber-900/30 border border-pink-500/30 shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] uppercase tracking-wider text-pink-200/80 font-semibold">Total Balance</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-black/40 text-amber-300 font-semibold">1 Coin = 1.5 PKR</span>
+            </div>
+            <!-- Balance in PKR on Top -->
+            <div id="drawer-balance-pkr" class="text-2xl font-black text-white mt-1">0.00 PKR</div>
+            <!-- Coins Directly Below Balance -->
+            <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-between">
+              <span class="text-xs text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-coins text-amber-400"></i> My Coins
+              </span>
+              <span id="drawer-coins-count" class="text-sm font-extrabold text-amber-400">0 Coins</span>
+            </div>
+          </div>
+
+          <!-- Drawer Navigation Links (NO Admin link visible here!) -->
+          <nav class="mt-5 space-y-1.5">
+            <button onclick="navigateTo('home'); toggleDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl hover:bg-white/5 text-left text-sm font-semibold text-slate-200 transition">
+              <div class="w-8 h-8 rounded-xl bg-pink-500/15 text-neonPink flex items-center justify-center"><i class="fa-solid fa-house"></i></div>
+              <span>Live Rooms Home</span>
+            </button>
+            <button onclick="navigateTo('wallet'); toggleDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl hover:bg-white/5 text-left text-sm font-semibold text-slate-200 transition">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-wallet"></i></div>
+              <div>
+                <div>Purchase Coins</div>
+                <div class="text-[10px] text-slate-400">Top up via EasyPaisa</div>
+              </div>
+            </button>
+            <button onclick="navigateTo('withdraw'); toggleDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl hover:bg-white/5 text-left text-sm font-semibold text-slate-200 transition">
+              <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-money-bill-transfer"></i></div>
+              <div>
+                <div>Withdraw Coins</div>
+                <div class="text-[10px] text-slate-400">Cashout to EasyPaisa / JazzCash</div>
+              </div>
+            </button>
+            <button onclick="navigateTo('profile'); toggleDrawer(false)" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl hover:bg-white/5 text-left text-sm font-semibold text-slate-200 transition">
+              <div class="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center"><i class="fa-solid fa-user"></i></div>
+              <span>My Profile</span>
+            </button>
+          </nav>
+        </div>
+
+        <button onclick="logoutUser()" class="w-full py-3 rounded-2xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-bold text-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </aside>
+
+      <!-- ==================== PAGE: HOME (LIVE ROOMS) ==================== -->
+      <main id="page-home" class="flex-1 overflow-y-auto pb-24 px-4 pt-3 no-scrollbar">
+        <!-- Promo Banner -->
+        <div class="relative rounded-3xl overflow-hidden p-4 mb-4 bg-gradient-to-r from-neonPink via-purple-700 to-indigo-800 shadow-lg shadow-pink-900/30">
+          <div class="relative z-10 max-w-[75%]">
+            <span class="px-2.5 py-0.5 rounded-full bg-black/30 text-[10px] font-bold uppercase tracking-wider text-amber-300">Live PK Arena</span>
+            <h2 class="text-base font-extrabold text-white mt-1 leading-snug">Go Live & Talk With Real Users!</h2>
+            <button onclick="openGoLiveModal()" class="mt-2.5 px-4 py-1.5 rounded-full bg-white text-slate-950 font-extrabold text-xs shadow active:scale-95 transition">
+              <i class="fa-solid fa-microphone mr-1 text-neonPink"></i> Start Voice Live
+            </button>
+          </div>
+          <i class="fa-solid fa-crown text-7xl text-white/15 absolute -right-2 -bottom-2 rotate-12"></i>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3">
+          <button onclick="filterRooms('all')" id="filter-all" class="filter-chip px-4 py-1.5 rounded-full text-xs font-bold bg-neonPink text-white whitespace-nowrap">Ã°Å¸â€Â¥ All Live</button>
+          <button onclick="filterRooms('all')" id="filter-guest" class="filter-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-card text-slate-300 border border-white/10 whitespace-nowrap">Ã°Å¸Å½â„¢Ã¯Â¸Â Voice Rooms</button>
+          </div>
+
+        <!-- Active Live Rooms Grid -->
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live Voice Rooms
+          </h3>
+          <span id="live-count-label" class="text-xs text-slate-400">6 Rooms Live</span>
+        </div>
+
+        <div id="rooms-grid" class="grid grid-cols-2 gap-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </main>
+
+      <!-- ==================== PAGE: WALLET & PURCHASE COINS (EASYPAISA) ==================== -->
+      <main id="page-wallet" class="hidden flex-1 overflow-y-auto pb-24 px-4 pt-4 no-scrollbar">
+        <div class="flex items-center gap-2 mb-4">
+          <button onclick="navigateTo('home')" class="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+          <h2 class="text-lg font-extrabold">Wallet & Purchase Coins</h2>
+        </div>
+
+        <!-- Balance Top & Coins Underneath -->
+        <div class="p-5 rounded-3xl bg-gradient-to-br from-amber-500/20 via-purple-900/40 to-card border border-amber-400/30 mb-5">
+          <div class="text-xs text-amber-200/80 font-semibold uppercase tracking-wider">Available Balance</div>
+          <div id="wallet-balance-pkr" class="text-3xl font-black text-white mt-1">0.00 PKR</div>
+          <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-coins text-amber-400 text-lg"></i>
+              <span id="wallet-coins-total" class="text-lg font-extrabold text-amber-300">0 Coins</span>
+            </div>
+            <span class="text-[11px] text-slate-300 bg-black/40 px-2.5 py-1 rounded-lg">Rate: 1 Coin = 1.5 PKR</span>
+          </div>
+        </div>
+
+        <!-- Select Coin Package -->
+        <h3 class="text-sm font-bold text-white mb-2.5">1. Select Coins Package</h3>
+        <div class="grid grid-cols-2 gap-2.5 mb-4" id="coin-packages-grid">
+          <!-- Packages injected by JS -->
+        </div>
+
+        <!-- Custom Coin Calculator -->
+        <div class="glass rounded-2xl p-3.5 mb-5">
+          <label class="text-xs text-slate-300 font-semibold">Or Enter Custom Coins Amount:</label>
+          <div class="flex items-center gap-2 mt-2">
+            <input type="number" id="custom-coin-input" min="10" placeholder="e.g. 250" oninput="selectCustomCoins(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-400" />
+          </div>
+          <div class="mt-2 flex items-center justify-between text-xs text-slate-400">
+            <span>Selected: <b id="selected-coins-text" class="text-white">500 Coins</b></span>
+            <span>Payable: <b id="selected-pkr-text" class="text-emerald-400">750 PKR</b> (<b id="selected-usd-text" class="text-blue-400">$2.70</b>)</span>
+          </div>
+        </div>
+
+        <!-- EasyPaisa Direct Payment Instructions -->
+        <h3 class="text-sm font-bold text-white mb-2.5">2. Send Payment to EasyPaisa</h3>
+        <div class="rounded-2xl bg-emerald-950/40 border border-emerald-500/30 p-4 mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-emerald-500 text-slate-950 font-black text-xs">EasyPaisa Direct</span>
+            <button onclick="copyEasyPaisaNumber()" class="text-xs text-emerald-300 underline font-semibold"><i class="fa-regular fa-copy mr-1"></i>Copy Number</button>
+          </div>
+          <div class="text-sm text-slate-300">Account Number: <b id="ep-number" class="text-white text-base tracking-wider">03292231778</b></div>
+          <div class="text-xs text-slate-400 mt-0.5">Account Title: <b class="text-emerald-300">ARENA LIVE Official</b></div>
+          <p class="text-[11px] text-emerald-200/80 mt-2">Send exact PKR amount above to this EasyPaisa account, then submit your Transaction ID (TID) and Payment Screenshot below.</p>
+        </div>
+
+        <!-- Submit Proof Form -->
+        <form onsubmit="submitCoinPurchase(event)" class="glass rounded-3xl p-4 space-y-3.5">
+          <h3 class="text-sm font-bold text-white">3. Submit Payment Proof</h3>
+          <div>
+            <label class="text-xs text-slate-400">Transaction ID (TID)</label>
+            <input type="text" id="purchase-tid" required placeholder="Enter EasyPaisa 11-digit TID" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Upload Payment Screenshot (Gallery)</label>
+            <input type="file" id="purchase-screenshot" accept="image/*" required onchange="previewPurchaseScreenshot(event)" class="w-full mt-1 text-xs text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30" />
+            <img id="purchase-preview-img" class="hidden mt-2.5 max-h-36 rounded-xl border border-white/15 object-contain" alt="Receipt Preview" />
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 font-extrabold text-sm text-slate-950 shadow-lg shadow-emerald-900/30 active:scale-98 transition">
+            Submit Purchase Request
+          </button>
+        </form>
+      </main>
+
+      <!-- ==================== PAGE: WITHDRAW COINS (DIRECT WHATSAPP 03292231778) ==================== -->
+      <main id="page-withdraw" class="hidden flex-1 overflow-y-auto pb-24 px-4 pt-4 no-scrollbar">
+        <div class="flex items-center gap-2 mb-4">
+          <button onclick="navigateTo('home')" class="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+          <h2 class="text-lg font-extrabold">Withdraw Coins</h2>
+        </div>
+
+        <div class="p-4 rounded-3xl bg-gradient-to-r from-emerald-900/40 to-card border border-emerald-500/30 mb-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">Withdrawable Coins</div>
+            <div id="withdraw-available-coins" class="text-2xl font-black text-amber-400">0 Coins</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-400">Cash Value</div>
+            <div id="withdraw-available-pkr" class="text-xl font-extrabold text-emerald-400">0.00 PKR</div>
+          </div>
+        </div>
+
+        <form onsubmit="submitWithdrawRequest(event)" class="glass rounded-3xl p-4 space-y-3.5">
+          <div>
+            <label class="text-xs text-slate-400">Coins to Withdraw</label>
+            <input type="number" id="withdraw-coins-input" min="10" required placeholder="Enter coins amount" oninput="updateWithdrawCalc(this.value)" class="w-full mt-1 px-3.5 py-3 rounded-xl bg-black/50 border border-white/10 text-sm font-bold text-white focus:outline-none focus:border-emerald-400" />
+            <div class="text-xs text-emerald-400 mt-1 font-semibold">Net after 10% fee: <span id="withdraw-calc-pkr">0.00 PKR</span></div>
+          </div>
+
+          <div>
+            <label class="text-xs text-slate-400">Payment Method</label>
+            <select id="withdraw-method" class="w-full mt-1 px-3.5 py-3 rounded-xl bg-black/70 border border-white/10 text-sm text-white focus:outline-none">
+              <option value="EasyPaisa">EasyPaisa</option>
+              <option value="JazzCash">JazzCash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs text-slate-400">Account Holder Name</label>
+            <input type="text" id="withdraw-holder" required placeholder="e.g. Muhammad Ali" class="w-full mt-1 px-3.5 py-3 rounded-xl bg-black/50 border border-white/10 text-sm text-white focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="text-xs text-slate-400">Account / Mobile Number</label>
+            <input type="tel" id="withdraw-account" required placeholder="03XXXXXXXXX" class="w-full mt-1 px-3.5 py-3 rounded-xl bg-black/50 border border-white/10 text-sm text-white focus:outline-none" />
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 font-extrabold text-sm text-slate-950 shadow-lg flex items-center justify-center gap-2 active:scale-98 transition">
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <span>Submit & Send to WhatsApp</span>
+          </button>
+        </form>
+
+        <!-- Direct WhatsApp Confirmation Box after submission -->
+        <div id="whatsapp-redirect-box" class="hidden mt-4 p-4 rounded-2xl bg-emerald-950/60 border border-emerald-400/40 text-center">
+          <p class="text-xs text-emerald-200 mb-2.5">Withdrawal logged! Tap below if WhatsApp did not open automatically:</p>
+          <a id="whatsapp-direct-link" href="#" target="_blank" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">
+            <i class="fa-brands fa-whatsapp text-base"></i> Send Details to 03292231778
+          </a>
+        </div>
+      </main>
+
+      <!-- ==================== PAGE: PROFILE (TOP HAS ONLY 1 BUTTON: EDIT PROFILE, NO WITHDRAW HERE) ==================== -->
+      <main id="page-profile" class="hidden flex-1 overflow-y-auto pb-24 px-4 pt-4 no-scrollbar">
+        <!-- Top Bar with ONLY 1 Button: Edit Profile -->
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-extrabold">My Profile</h2>
+          <button onclick="openEditProfileModal()" class="px-4 py-2 rounded-full bg-gradient-to-r from-neonPink to-purple-600 text-white font-bold text-xs shadow-md shadow-pink-600/30 flex items-center gap-1.5 active:scale-95 transition">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>Edit Profile</span>
+          </button>
+        </div>
+
+        <!-- Profile Card -->
+        <div class="glass rounded-3xl p-5 text-center relative overflow-hidden">
+          <div class="relative inline-block">
+            <img id="profile-dp" src="" class="w-24 h-24 rounded-full object-cover border-4 border-neonPink shadow-lg mx-auto" alt="Profile DP" />
+            <span class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-obsidian"></span>
+          </div>
+          <h3 id="profile-name" class="text-xl font-extrabold text-white mt-3">User Name</h3>
+          <p id="profile-id" class="text-xs text-slate-400 mt-0.5">ID: 10001 Ã¢â‚¬Â¢ Level 12</p>
+          <p id="profile-bio" class="text-xs text-slate-300 mt-2 max-w-[280px] mx-auto">Live streamer & PK challenger on ARENA LIVE Ã¢Å“Â¨</p>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-white/10">
+            <div>
+              <div class="text-base font-extrabold text-white">0</div>
+              <div class="text-[11px] text-slate-400">Following</div>
+            </div>
+            <div>
+              <div class="text-base font-extrabold text-white">0</div>
+              <div class="text-[11px] text-slate-400">Followers</div>
+            </div>
+            <div>
+              <div id="profile-coins-stat" class="text-base font-extrabold text-amber-400">0</div>
+              <div class="text-[11px] text-slate-400">Coins</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wallet Balance Summary Card (No Withdraw button inside Profile as requested) -->
+        <div class="mt-4 glass rounded-3xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">Current Balance</div>
+            <div id="profile-balance-pkr" class="text-lg font-black text-white">0.00 PKR</div>
+            <div id="profile-coins-sub" class="text-xs text-amber-400 font-semibold">0 Coins</div>
+          </div>
+          <button onclick="navigateTo('wallet')" class="px-4 py-2.5 rounded-2xl bg-amber-500/20 border border-amber-400/30 text-amber-300 font-bold text-xs">
+            + Top Up Coins
+          </button>
+        </div>
+      </main>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="fixed bottom-0 w-full max-w-[430px] z-30 glass-strong border-t border-white/10 px-6 py-2.5 flex items-center justify-between">
+        <button onclick="navigateTo('home')" id="nav-home" class="flex flex-col items-center gap-1 text-neonPink">
+          <i class="fa-solid fa-house text-lg"></i>
+          <span class="text-[10px] font-bold">Home</span>
+        </button>
+
+        <!-- Center Prominent Create Room (+) Button -->
+        <button onclick="openGoLiveModal()" class="-mt-7 w-14 h-14 rounded-full bg-gradient-to-tr from-neonPink via-purple-600 to-amber-400 p-0.5 shadow-lg shadow-pink-600/40 active:scale-95 transition">
+          <div class="w-full h-full rounded-full bg-obsidian flex items-center justify-center">
+            <i class="fa-solid fa-plus text-xl text-white"></i>
+          </div>
+        </button>
+
+        <button onclick="navigateTo('profile')" id="nav-profile" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-user text-lg"></i>
+          <span class="text-[10px] font-semibold">Profile</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== 3. EDIT PROFILE MODAL (GALLERY DP UPLOAD) ==================== -->
+    <div id="modal-edit-profile" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div class="glass-strong w-full max-w-[380px] rounded-3xl p-5 border border-white/15">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-extrabold text-base">Edit Profile</h3>
+          <button onclick="closeEditProfileModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="saveProfileChanges(event)" class="space-y-4">
+          <div class="flex flex-col items-center">
+            <img id="edit-dp-preview" src="" class="w-24 h-24 rounded-full object-cover border-2 border-neonPink mb-2.5" alt="Preview" />
+            <label class="cursor-pointer px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-pink-300 flex items-center gap-2">
+              <i class="fa-solid fa-image"></i>
+              <span>Choose DP from Gallery</span>
+              <input type="file" accept="image/*" onchange="handleEditDpUpload(event)" class="hidden" />
+            </label>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Display Name</label>
+            <input type="text" id="edit-name-input" required class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Bio</label>
+            <input type="text" id="edit-bio-input" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-white" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-neonPink to-purple-600 font-bold text-sm text-white">Save Profile</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== 4. GO LIVE / CREATE ROOM MODAL ==================== -->
+    <div id="modal-golive" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
+      <div class="glass-strong w-full max-w-[390px] rounded-3xl p-5 border border-white/15">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-extrabold text-base flex items-center gap-2"><i class="fa-solid fa-tower-broadcast text-neonPink"></i> Start Live Room</h3>
+          <button onclick="closeGoLiveModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3.5">
+          <div>
+            <label class="text-xs text-slate-400">Room Title</label>
+            <input type="text" id="golive-title" value="Chill Vibes & PK Battles Ã°Å¸â€Â¥" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-white" />
+          </div>
+          <div class="p-3 rounded-xl bg-purple-500/10 border border-purple-400/20 text-xs text-purple-200">
+              <i class="fa-solid fa-microphone mr-1"></i> Audio-only room. Camera and video are disabled.
+            </div>
+          <button onclick="startHostingLiveRoom()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neonPink to-purple-600 font-extrabold text-sm text-white shadow-lg shadow-pink-600/30">
+            Go Live Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. LIVE STREAM ROOM SCREEN (FULL-SCREEN EXPERIENCE) ==================== -->
+    <div id="screen-live-room" class="fixed inset-0 z-40 max-w-[430px] mx-auto bg-obsidian hidden flex-col justify-between overflow-hidden">
+      
+      <!-- Dynamic Background Layer (Camera Simulation OR Guest Mode OR 1v1 Battle Arena) -->
+      <div id="live-stage-bg" class="absolute inset-0 live-bg-animated z-0">
+        <!-- Real/Simulated Camera Feed Image when Camera is ON -->
+        <img id="live-camera-feed" src="" class="w-full h-full object-cover opacity-80 transition-opacity duration-300" alt="Live Stream" />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/90"></div>
+      </div>
+
+      <!-- Full-Room Gift Animation & Custom Gallery Video Overlay -->
+      <div id="gift-animation-layer" class="absolute inset-0 z-30 pointer-events-none flex flex-col items-center justify-center overflow-hidden">
+        <!-- Side Gift Notification Banner -->
+        <div id="gift-side-banner" class="hidden self-start ml-3 mb-4 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-neonPink/95 via-purple-700/95 to-amber-500/95 border border-amber-300/50 shadow-2xl flex items-center gap-2.5">
+          <div class="flex items-center -space-x-2 shrink-0">
+            <img id="gift-banner-sender-dp" src="" class="w-9 h-9 rounded-full object-cover border-2 border-white" alt="Sender" />
+            <img id="gift-banner-receiver-dp" src="" class="w-9 h-9 rounded-full object-cover border-2 border-amber-300" alt="Receiver" />
+          </div>
+          <div class="min-w-0">
+            <div id="gift-banner-text" class="text-xs font-extrabold text-white leading-tight">User sent Lion to Host</div>
+            <div id="gift-banner-coins" class="text-[10px] font-bold text-amber-200">+2,500 Coins</div>
+          </div>
+          <span id="gift-banner-emoji" class="text-2xl ml-1">Ã°Å¸Â¦Â</span>
+        </div>
+
+        <!-- Custom Gallery Video Player (plays if user uploaded a gallery video!) -->
+        <video id="custom-gift-video-player" class="hidden w-[92%] max-h-[55%] rounded-3xl shadow-2xl border-2 border-amber-400/60 object-cover" playsinline muted></video>
+
+        <!-- Default Animated Running Lion / Gift Visual -->
+        <div id="default-gift-visual" class="hidden flex flex-col items-center justify-center">
+          <div id="gift-visual-emoji" class="text-[110px] drop-shadow-[0_10px_25px_rgba(251,191,36,0.8)]">Ã°Å¸Â¦Â</div>
+          <div id="gift-visual-label" class="mt-2 px-4 py-1 rounded-full bg-black/70 border border-amber-400 text-amber-300 font-black text-sm tracking-wide uppercase">ROYAL LION</div>
+        </div>
+      </div>
+
+      <!-- TOP BAR: Host Info, Viewership + Host-Only Total Earned (Top Right) -->
+      <div class="relative z-20 px-3.5 pt-3.5 flex items-center justify-between gap-2">
+        <!-- Host Pill -->
+        <div class="flex items-center gap-2 bg-black/55 backdrop-blur-md pl-1.5 pr-3 py-1 rounded-full border border-white/15">
+          <img id="room-host-dp" src="" class="w-9 h-9 rounded-full object-cover border border-neonPink" alt="Host" />
+          <div class="max-w-[105px]">
+            <div id="room-host-name" class="text-xs font-extrabold text-white truncate">Host</div>
+            <div id="room-title-sub" class="text-[10px] text-pink-300 truncate">Live Room</div>
+          </div>
+          <button id="room-follow-btn" onclick="toggleFollowHost()" class="ml-1 px-2.5 py-1 rounded-full bg-neonPink text-[10px] font-bold text-white">Follow</button>
+        </div>
+
+        <!-- Right Side: Host-Only Total Earned + Viewership Count + Close Button -->
+        <div class="flex items-center gap-1.5">
+          <!-- TOTAL EARNED: Positioned at TOP beside Viewership, ONLY visible to HOST! -->
+          <div id="host-earned-pill" class="hidden px-2.5 py-1.5 rounded-full bg-amber-500/25 border border-amber-400/50 backdrop-blur-md flex items-center gap-1">
+            <i class="fa-solid fa-coins text-amber-400 text-[11px]"></i>
+            <span id="host-live-earned" class="text-[11px] font-black text-amber-300">0</span>
+          </div>
+
+          <!-- Viewership Count -->
+          <div class="px-2.5 py-1.5 rounded-full bg-black/55 border border-white/15 backdrop-blur-md flex items-center gap-1">
+            <i class="fa-solid fa-eye text-pink-400 text-[11px]"></i>
+            <span id="room-viewers-count" class="text-[11px] font-bold text-white">142</span>
+          </div>
+
+          <!-- Close / End Room -->
+          <button onclick="leaveOrEndRoom()" class="w-8 h-8 rounded-full bg-black/60 border border-white/15 flex items-center justify-center text-white active:scale-90 transition">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== CENTER STAGE AREA ==================== -->
+      <div class="relative z-10 flex-1 flex flex-col justify-start px-3 pt-2 overflow-y-auto no-scrollbar">
+
+        <!-- MODE A: 1V1 PK BATTLE FULL ARENA (When Battle is Active) -->
+        <div id="pk-battle-arena" class="hidden flex-col w-full mt-1">
+          <!-- Top 5-Minute Timer & Score Tug-of-War Bar -->
+          <div class="glass-strong rounded-2xl p-2.5 border border-amber-400/40 shadow-lg">
+            <div class="flex items-center justify-between text-xs font-black mb-1.5">
+              <span class="text-pink-400 flex items-center gap-1"><i class="fa-solid fa-fire"></i> <span id="pk-host-score">0</span></span>
+              <span id="pk-timer-display" class="px-3 py-0.5 rounded-full bg-black/80 border border-amber-400/50 text-amber-300 font-mono text-xs">05:00</span>
+              <span class="text-cyan-400 flex items-center gap-1"><span id="pk-opp-score">0</span> <i class="fa-solid fa-bolt"></i></span>
+            </div>
+            <!-- Tug of war bar -->
+            <div class="w-full h-3 rounded-full bg-cyan-600 overflow-hidden flex border border-white/20">
+              <div id="pk-progress-bar" style="width: 50%" class="h-full bg-gradient-to-r from-neonPink to-amber-400 transition-all duration-500"></div>
+            </div>
+          </div>
+
+          <!-- Directly Below Score Bar: LARGE Side-by-Side DPs for 1v1 Battle -->
+          <div class="grid grid-cols-2 gap-2 mt-2 relative">
+            <!-- Host Battle Card -->
+            <div class="relative rounded-2xl overflow-hidden border-2 border-neonPink bg-black/60 aspect-[3/4] flex flex-col items-center justify-center">
+              <img id="pk-host-dp" src="" class="w-full h-full object-cover" alt="Host PK" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"></div>
+              <div id="pk-host-crown" class="hidden absolute top-2 left-2 text-2xl drop-shadow">Ã°Å¸â€˜â€˜</div>
+              <div class="absolute bottom-2 left-2 right-2 text-center">
+                <div id="pk-host-name" class="text-xs font-extrabold text-white truncate">Host</div>
+                <button onclick="sendQuickPkVote('host')" class="mt-1 w-full py-1 rounded-lg bg-neonPink/90 text-[10px] font-bold text-white">Gift Host</button>
+              </div>
+            </div>
+
+            <!-- Center VS Badge -->
+            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-gradient-to-tr from-amber-500 to-neonPink border-2 border-white flex items-center justify-center font-black text-xs text-white shadow-xl">
+              VS
+            </div>
+
+            <!-- Opponent Battle Card -->
+            <div class="relative rounded-2xl overflow-hidden border-2 border-cyan-400 bg-black/60 aspect-[3/4] flex flex-col items-center justify-center">
+              <img id="pk-opp-dp" src="" class="w-full h-full object-cover" alt="Opponent PK" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent"></div>
+              <div id="pk-opp-crown" class="hidden absolute top-2 right-2 text-2xl drop-shadow">Ã°Å¸â€˜â€˜</div>
+              <div class="absolute bottom-2 left-2 right-2 text-center">
+                <div id="pk-opp-name" class="text-xs font-extrabold text-white truncate">Opponent</div>
+                <button onclick="sendQuickPkVote('opp')" class="mt-1 w-full py-1 rounded-lg bg-cyan-500/90 text-[10px] font-bold text-slate-950">Gift Opponent</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Host-Only Battle Quick Controls (Simulate 5m finish / End Battle) -->
+          <div id="host-pk-controls" class="hidden mt-2 flex items-center justify-center gap-2">
+            <button onclick="finishPkBattle()" class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">Finish 5m Match Now</button>
+          </div>
+        </div>
+
+        <!-- MODE B: MULTI-GUEST VOICE STAGE (Camera OFF, Host DP on Top + Up to 17 Seats!) -->
+        <div id="guest-seats-stage" class="hidden flex-col items-center w-full mt-2">
+          <!-- Camera Off Badge & Host Seat Controls -->
+          <div class="w-full flex items-center justify-between px-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 text-[10px] font-bold">
+              <i class="fa-solid fa-video-slash mr-1"></i> Camera Off Ã¢â‚¬Â¢ Voice Party
+            </span>
+            <!-- Host-Only Seat Add / Remove Controls (Up to 17 seats) -->
+            <div id="host-seat-controls" class="hidden flex items-center gap-1.5">
+              <button onclick="changeSeatCount(-1)" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-white" title="Remove Seat">- Seat</button>
+              <span id="seat-count-indicator" class="text-[11px] font-extrabold text-amber-300 px-1">8/17</span>
+              <button onclick="changeSeatCount(1)" class="px-2.5 py-1 rounded-lg bg-neonPink text-xs font-bold text-white" title="Add Seat">+ Seat</button>
+            </div>
+          </div>
+
+          <!-- Host Prominent DP at Top Center -->
+          <div class="flex flex-col items-center mb-3">
+            <div class="relative">
+              <img id="guest-stage-host-dp" src="" class="w-16 h-16 rounded-full object-cover border-2 border-amber-400 speaking-ring" alt="Host DP" />
+              <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.2 rounded-full bg-amber-400 text-slate-950 font-black text-[9px]">HOST</span>
+            </div>
+            <span id="guest-stage-host-name" class="text-xs font-bold text-white mt-1.5">Host</span>
+          </div>
+
+          <!-- Dynamic Guest Seats Grid (Up to 17 Seats) -->
+          <div id="guest-seats-grid" class="w-full grid grid-cols-4 gap-2 max-h-[250px] overflow-y-auto no-scrollbar px-1">
+            <!-- Seats rendered dynamically -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==================== BOTTOM CHAT & ACTION BAR ==================== -->
+      <div class="relative z-20 px-3 pb-4 pt-2 bg-gradient-to-t from-black via-black/85 to-transparent">
+        
+        <!-- Live Chat Messages Feed -->
+        <div id="live-chat-messages" class="h-32 overflow-y-auto no-scrollbar space-y-1.5 mb-2.5 pr-10">
+          <!-- Chat bubbles injected dynamically -->
+        </div>
+
+        <!-- REAL VOICE CONTROLS -->
+        <div class="flex items-center gap-2 mb-2">
+          <button id="btn-mic-request" onclick="requestRoomMic()" class="flex-1 py-2.5 rounded-xl bg-purple-600 text-white text-xs font-extrabold">
+            <i class="fa-solid fa-hand mr-1"></i> Request Mic
+          </button>
+          <button id="btn-mic-toggle" onclick="toggleRoomMic()" class="hidden flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+            <i class="fa-solid fa-microphone mr-1"></i> Unmute Mic
+          </button>
+          <span id="mic-status" class="text-[10px] text-slate-300">Listener Ã¢â‚¬Â¢ Mic off</span>
+        </div>
+        <div id="host-mic-panel" class="hidden mb-2 p-2 rounded-xl bg-black/60 border border-purple-400/30 max-h-28 overflow-y-auto">
+          <div class="text-[10px] text-purple-200 font-bold mb-1">MIC REQUESTS / GUEST CONTROLS</div>
+          <div id="host-mic-list" class="space-y-1"></div>
+        </div>
+
+        <!-- Bottom Controls Row -->
+        <div class="flex items-center gap-2">
+          <!-- Chat Input -->
+          <form onsubmit="sendLiveChatMessage(event)" class="flex-1 flex items-center bg-white/10 backdrop-blur-md rounded-full px-3.5 py-2 border border-white/15">
+            <input type="text" id="live-chat-input" placeholder="Say something nice..." class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none" />
+            <button type="submit" class="text-neonPink ml-1.5"><i class="fa-solid fa-paper-plane text-xs"></i></button>
+          </form>
+
+          <!-- HOST-ONLY: Guest Button (Turns Camera OFF & Opens 17-Seat Mode) -->
+          <button id="btn-host-guest" onclick="toggleGuestMode()" class="hidden px-3 py-2.5 rounded-full bg-purple-600/80 border border-purple-400/50 text-white text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+            <i class="fa-solid fa-users"></i>
+            <span>Guest</span>
+          </button>
+
+          <!-- HOST-ONLY: 1v1 Battle Button (Hidden from normal viewers!) -->
+          <button id="btn-host-battle" onclick="openBattleModal()" class="hidden px-3 py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 text-xs font-black flex items-center gap-1 shadow-lg shadow-amber-500/30 active:scale-95 transition">
+            <i class="fa-solid fa-khanda"></i>
+            <span>1v1</span>
+          </button>
+
+          <!-- Gift Box Button (Available for All) -->
+          <button onclick="openGiftBox()" class="w-10 h-10 rounded-full bg-gradient-to-tr from-neonPink to-amber-400 flex items-center justify-center text-white shadow-lg shadow-pink-600/40 active:scale-90 transition">
+            <i class="fa-solid fa-gift text-base"></i>
+          </button>
+
+          <!-- Heart / Like Button -->
+          <button onclick="spawnFloatingHeart()" class="w-10 h-10 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-pink-500 active:scale-90 transition">
+            <i class="fa-solid fa-heart text-base"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== GIFT BOX DRAWER (4 GIFTS PER ROW + GALLERY VIDEO UPLOADER) ==================== -->
+      <div id="gift-box-drawer" class="hidden absolute inset-x-0 bottom-0 z-30 glass-strong rounded-t-3xl p-4 border-t border-white/15 transition-transform">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-extrabold text-white">Send Gift</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">
+              <i class="fa-solid fa-coins mr-1"></i><span id="giftbox-user-coins">0</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <!-- Upload Gallery Video for Gift Animation -->
+            <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-purple-600/30 border border-purple-400/40 text-[10px] font-bold text-purple-200 flex items-center gap-1">
+              <i class="fa-solid fa-film"></i>
+              <span>Gallery Video</span>
+              <input type="file" accept="video/*" onchange="handleCustomGiftVideoUpload(event)" class="hidden" />
+            </label>
+            <button onclick="closeGiftBox()" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="text-[10px] font-bold uppercase tracking-wide text-slate-300 mb-1.5">Send To</div>
+          <div id="gift-recipients-list" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <div class="text-[10px] text-slate-400">Loading room users...</div>
+          </div>
+        </div>
+
+        <!-- Custom Video Status Badge if uploaded -->
+        <div id="custom-video-badge" class="hidden mb-2 px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[10px] text-emerald-300 flex items-center justify-between">
+          <span><i class="fa-solid fa-circle-check mr-1"></i> Custom gallery video active for Lion / Big Gifts!</span>
+          <button onclick="clearCustomGiftVideo()" class="text-red-400 underline">Remove</button>
+        </div>
+
+        <!-- 4 Gifts Per Row Grid -->
+        <div id="gifts-grid-4col" class="grid grid-cols-4 gap-2 max-h-52 overflow-y-auto no-scrollbar mb-3">
+          <!-- Populated dynamically with 4 items per row -->
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="closeGiftBox(); leaveOrEndRoom(true); navigateTo('wallet');" class="px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-amber-300">
+            + Get Coins
+          </button>
+          <button onclick="sendSelectedGift()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-neonPink to-amber-500 font-extrabold text-xs text-white shadow-lg">
+            Send Gift Now
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== 1V1 BATTLE CHALLENGER SELECTION MODAL ==================== -->
+      <div id="modal-battle-select" class="hidden absolute inset-0 z-30 bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+        <div class="glass-strong w-full rounded-3xl p-4 border border-amber-400/30">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-sm text-amber-300 flex items-center gap-1.5"><i class="fa-solid fa-khanda"></i> Select 1v1 PK Opponent</h3>
+            <button onclick="closeBattleModal()" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <p class="text-[11px] text-slate-400 mb-3">Select a live user below to send a 5-minute 1v1 Battle request:</p>
+          <div id="battle-opponents-list" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar">
+            <!-- Opponents with DPs populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SEAT ACTION / KICK MODAL (HOST ONLY) ==================== -->
+      <div id="modal-seat-manage" class="hidden absolute inset-0 z-30 bg-black/75 backdrop-blur-xs items-center justify-center p-4">
+        <div class="glass-strong w-full max-w-[320px] rounded-3xl p-4 border border-white/15 text-center">
+          <h4 id="seat-modal-title" class="font-extrabold text-sm mb-3">Manage Seat #1</h4>
+          <div id="seat-modal-actions" class="space-y-2"></div>
+          <button onclick="closeSeatModal()" class="mt-3 w-full py-2 rounded-xl bg-white/10 text-xs font-bold">Cancel</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================== 6. END STREAM SUMMARY MODAL ==================== -->
+    <div id="modal-end-summary" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
+      <div class="glass-strong w-full max-w-[360px] rounded-3xl p-6 border border-amber-400/40 text-center">
+        <div class="w-16 h-16 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl mx-auto mb-3">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h3 class="text-xl font-extrabold text-white">Live Stream Ended!</h3>
+        <p class="text-xs text-slate-400 mt-1">All gift coins earned during your stream have been added to your Wallet.</p>
+        <div class="my-4 p-4 rounded-2xl bg-black/50 border border-white/10">
+          <div class="text-xs text-slate-400">Total Stream Earnings</div>
+          <div id="summary-earned-coins" class="text-2xl font-black text-amber-400 mt-1">+0 Coins</div>
+          <div id="summary-earned-pkr" class="text-xs text-emerald-400 font-bold mt-0.5">+0.00 PKR</div>
+        </div>
+        <button onclick="closeEndSummaryModal()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-neonPink to-purple-600 font-bold text-sm text-white">Awesome!</button>
+      </div>
+    </div>
+
+    <!-- ==================== 7. HIDDEN ADMIN PIN LOCK & ADMIN PANEL ==================== -->
+    <div id="modal-admin-pin" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-4">
+      <div class="glass-strong w-full max-w-[340px] rounded-3xl p-5 border border-amber-500/40 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl mx-auto mb-3">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h3 class="font-extrabold text-base text-white">Owner Security Verification</h3>
+        <p class="text-xs text-slate-400 mt-1 mb-3">Enter Owner Admin PIN to unlock dashboard</p>
+        <input type="password" id="admin-pin-input" placeholder="Enter PIN (03292231778)" class="w-full px-4 py-3 rounded-xl bg-black/60 border border-white/15 text-center text-sm font-bold text-amber-300 tracking-widest mb-3" />
+        <div class="flex gap-2">
+          <button onclick="closeAdminPinModal()" class="w-1/2 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Cancel</button>
+          <button onclick="verifyAdminPin()" class="w-1/2 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Unlock Admin</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Hidden Admin Panel Screen -->
+    <div id="screen-admin-panel" class="fixed inset-0 z-50 max-w-[430px] mx-auto bg-[#08080e] hidden flex-col">
+      <div class="px-4 py-3.5 bg-amber-500/10 border-b border-amber-500/30 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-crown text-amber-400"></i>
+          <h2 class="font-extrabold text-sm text-amber-300">Owner Admin Panel</h2>
+        </div>
+        <button onclick="closeAdminPanel()" class="px-3 py-1 rounded-xl bg-white/10 text-xs font-bold text-white">Exit Admin</button>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="grid grid-cols-3 gap-1 p-2 bg-black/40 border-b border-white/10">
+        <button onclick="switchAdminTab('requests')" id="admintab-requests" class="py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px]">Coin Requests</button>
+        <button onclick="switchAdminTab('users')" id="admintab-users" class="py-2 rounded-xl bg-white/5 text-slate-300 font-bold text-[11px]">Send Coins</button>
+        <button onclick="switchAdminTab('withdrawals')" id="admintab-withdrawals" class="py-2 rounded-xl bg-white/5 text-slate-300 font-bold text-[11px]">Withdrawals</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
+        <!-- Tab 1: EasyPaisa Purchase Requests -->
+        <div id="admin-view-requests" class="space-y-3"></div>
+
+        <!-- Tab 2: Direct Send Coins to Any User -->
+        <div id="admin-view-users" class="hidden space-y-3"></div>
+
+        <!-- Tab 3: Withdrawal Requests History -->
+        <div id="admin-view-withdrawals" class="hidden space-y-3"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase SDK (compat build keeps the existing single-file app structure) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="./capacitor.js"></script>
+  <script src="./native-auth.js"></script>
+  <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.23.4.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA2wrPZev6IP3AyEIMbr6TVxFodgY_k5nA",
+      authDomain: "arena-live-f5fdb.firebaseapp.com",
+      projectId: "arena-live-f5fdb",
+      storageBucket: "arena-live-f5fdb.firebasestorage.app",
+      messagingSenderId: "310647964359",
+      appId: "1:310647964359:web:5ce02958ee3cb798e0b4e2",
+      measurementId: "G-HBH0FSF9VG"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const arenaAuth = firebase.auth();
+    const arenaDb = firebase.firestore();
+    let walletUnsubscribe = null;
+    const CLOUDINARY_CLOUD_NAME = 't145eh98';
+    const CLOUDINARY_UPLOAD_PRESET = 'arena_upload';
+    const arenaGoogleProvider = new firebase.auth.GoogleAuthProvider();
+    arenaGoogleProvider.setCustomParameters({ prompt: 'select_account' });
+  </script>
+
+  <script>
+    // ==================== CONSTANTS & CONVERSION RATES ====================
+    const COIN_TO_PKR = 1.5; // 1 Coin = 1.5 PKR
+    const PKR_TO_USD = 278;  // Approx 1 USD = 278 PKR
+    const OWNER_WHATSAPP = '923292231778';
+    const ADMIN_SECRET_PIN = '03292231778';
+
+    // ==================== DEFAULT GIFTS (4 PER ROW) ====================
+    const GIFTS_CATALOG = [
+      { id: 'rose', name: 'Pink Rose', coins: 10, emoji: 'Ã°Å¸Å’Â¹' },
+      { id: 'heart', name: 'Love Heart', coins: 25, emoji: 'Ã°Å¸â€™â€“' },
+      { id: 'coffee', name: 'Hot Coffee', coins: 50, emoji: 'Ã¢Ëœâ€¢' },
+      { id: 'ring', name: 'Diamond Ring', coins: 100, emoji: 'Ã°Å¸â€™Â' },
+      { id: 'car', name: 'Sports Car', coins: 500, emoji: 'Ã°Å¸ÂÅ½Ã¯Â¸Â' },
+      { id: 'yacht', name: 'Luxury Yacht', coins: 1000, emoji: 'Ã°Å¸â€ºÂ¥Ã¯Â¸Â' },
+      { id: 'crown', name: 'Royal Crown', coins: 1500, emoji: 'Ã°Å¸â€˜â€˜' },
+      { id: 'lion', name: 'Running Lion', coins: 2500, emoji: 'Ã°Å¸Â¦Â' }
+    ];
+
+    // Demo rooms and sample guests removed. Live rooms now come only from Firestore.
+    const INITIAL_ROOMS = [];
+    const SAMPLE_GUESTS = [];
+
+    // ==================== PERSISTENT APP STATE ====================
+    let appState = {
+      currentUser: null,
+      users: [],
+      purchaseRequests: [],
+      withdrawRequests: [],
+      selectedPackageCoins: 500,
+      selectedGiftId: 'lion',
+      customGiftVideoUrl: null
+    };
+
+    // Active Live Room Runtime State
+    let liveState = {
+      activeRoom: null,
+      isHost: false,
+      earnedThisStream: 0,
+      isGuestMode: false,
+      totalSeats: 8, // Can grow up to 17 or shrink!
+      seats: [],
+      isPkActive: false,
+      pkOpponent: null,
+      pkHostScore: 0,
+      pkOppScore: 0,
+      pkSecondsLeft: 300,
+      pkTimerInterval: null,
+      goLiveSelectedMode: 'guest',
+      firestoreRooms: []
+    };
+
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+
+    // ==================== INIT & STORAGE ====================
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('arena_live_state_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) { console.error(e); }
+
+    }
+
+    function saveState() {
+      try {
+        // Avoid storing huge base64 videos in localStorage if too large
+        const toSave = { ...appState, customGiftVideoUrl: null };
+        localStorage.setItem('arena_live_state_v1', JSON.stringify(toSave));
+      } catch (e) { console.warn('Storage quota warning', e); }
+    }
+
+    window.onload = function () {
+      loadState();
+      appState.currentUser = null;
+      renderCoinPackages();
+      renderGiftsGrid();
+      document.getElementById('main-shell').classList.add('hidden');
+      document.getElementById('screen-auth').classList.remove('hidden');
+
+      arenaAuth.onAuthStateChanged((firebaseUser) => {
+        if (!firebaseUser) {
+          if (walletUnsubscribe) walletUnsubscribe();
+          walletUnsubscribe = null;
+          appState.currentUser = null;
+          saveState();
+          stopRoomFeed();
+          document.getElementById('main-shell').classList.add('hidden');
+          document.getElementById('screen-auth').classList.remove('hidden');
+          return;
+        }
+
+        const fallbackDp = firebaseUser.photoURL || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=250&h=250&fit=crop';
+        let user = appState.users.find(u => u.uid === firebaseUser.uid || u.id === firebaseUser.uid);
+        if (!user) {
+          user = {
+            id: firebaseUser.uid, uid: firebaseUser.uid,
+            name: firebaseUser.displayName || (firebaseUser.email || 'ARENA User').split('@')[0],
+            email: firebaseUser.email || '', coins: 0,
+            dp: fallbackDp, bio: 'New on ARENA LIVE Ã¢Å“Â¨'
+          };
+          appState.users.push(user);
+        }
+        user.uid = firebaseUser.uid;
+        user.id = firebaseUser.uid;
+        user.email = firebaseUser.email || user.email || '';
+        user.name = user.name || firebaseUser.displayName || 'ARENA User';
+        user.dp = user.dp || fallbackDp;
+        appState.currentUser = user;
+        saveState();
+
+        // Show the app immediately. Profile reads happen in the background and cannot block login.
+        enterMainApp();
+
+        (async () => {
+          try {
+            const profileRef = arenaDb.collection('users').doc(firebaseUser.uid);
+            const profileSnap = await profileRef.get();
+            if (arenaAuth.currentUser?.uid !== firebaseUser.uid) return;
+            if (profileSnap.exists) {
+              const saved = profileSnap.data() || {};
+              user.name = saved.name || user.name;
+              user.bio = saved.bio || '';
+              user.dp = saved.dp || fallbackDp;
+              user.coins = Number.isFinite(Number(saved.coins)) ? Number(saved.coins) : 0;
+              user.followers = 0;
+user.following = 0;
+            } else {
+              await profileRef.set({
+                name: user.name, bio: user.bio || '',
+                email: user.email, dp: user.dp || fallbackDp, coins: 0,
+                followers: 0,
+                following: 0,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+              });
+            }
+            appState.currentUser = user;
+            if (walletUnsubscribe) walletUnsubscribe();
+            walletUnsubscribe = profileRef.onSnapshot(walletSnap => {
+              if (!walletSnap.exists || arenaAuth.currentUser?.uid !== firebaseUser.uid) return;
+              const walletData = walletSnap.data() || {};
+              user.coins = Math.max(0, Number(walletData.coins) || 0);
+              appState.currentUser = user;
+              const localIndex = appState.users.findIndex(u => u.uid === firebaseUser.uid || u.id === firebaseUser.uid);
+              if (localIndex >= 0) appState.users[localIndex].coins = user.coins;
+              saveState();
+              syncAllUserUI();
+            }, walletError => console.error('Wallet listener error:', walletError));
+            saveState();
+            syncAllUserUI();
+          } catch (profileError) {
+            console.error('Profile load error:', profileError);
+            showToast('Profile database access failed. Check Firestore rules.', 'error');
+          }
+        })();
+      }, (error) => {
+        console.error('Firebase auth state error:', error);
+        showToast('Could not verify your sign-in. Please refresh and try again.', 'error');
+      });
+    };
+
+    // ==================== TOAST HELPER ====================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'success' ? 'border-emerald-400/50 bg-emerald-950/90 text-emerald-200' :
+                     type === 'error' ? 'border-red-400/50 bg-red-950/90 text-red-200' :
+                     'border-pink-400/50 bg-slate-900/95 text-white';
+      el.className = `px-4 py-3 rounded-2xl border backdrop-blur-md text-xs font-bold shadow-xl transition-all ${colors}`;
+      el.innerHTML = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // ==================== 1. FIREBASE GOOGLE AUTHENTICATION ====================
+    async function signInWithGoogle() {
+      try {
+        if (window.Capacitor?.isNativePlatform?.()) {
+          if (!window.FirebaseAuthentication) {
+            throw new Error('Native Google Auth plugin not loaded.');
+          }
+
+          const result = await window.FirebaseAuthentication.signInWithGoogle();
+          const nativeCredential = result?.credential;
+
+          if (!nativeCredential?.idToken && !nativeCredential?.accessToken) {
+            throw new Error('Google did not return an authentication token.');
+          }
+
+          const firebaseCredential = firebase.auth.GoogleAuthProvider.credential(
+            nativeCredential.idToken || null,
+            nativeCredential.accessToken || null
+          );
+
+          const loginResult = await arenaAuth.signInWithCredential(firebaseCredential);
+
+          if (loginResult?.user) {
+            showToast('Google account verified. Welcome to ARENA LIVE!', 'success');
+          }
+          return;
+        }
+
+        const result = await arenaAuth.signInWithPopup(arenaGoogleProvider);
+
+        if (result && result.user) {
+          showToast('Google account verified. Welcome to ARENA LIVE!', 'success');
+        }
+      } catch (error) {
+        console.error('Google sign-in error:', error);
+
+        if (!window.Capacitor?.isNativePlatform?.() &&
+            (error.code === 'auth/popup-blocked' ||
+             error.code === 'auth/operation-not-supported-in-this-environment')) {
+          try {
+            await arenaAuth.signInWithRedirect(arenaGoogleProvider);
+            return;
+          } catch (redirectError) {
+            console.error('Google redirect error:', redirectError);
+            showToast('Google sign-in could not open. Please try again.', 'error');
+            return;
+          }
+        }
+
+        const messages = {
+          'auth/unauthorized-domain': 'This website domain is not authorized in Firebase.',
+          'auth/operation-not-allowed': 'Google sign-in is not enabled in Firebase.',
+          'auth/network-request-failed': 'Network error. Check your internet connection.'
+        };
+
+        showToast(messages[error.code] || error.message || 'Google sign-in failed.', 'error');
+      }
+    }
+
+    async function logoutUser() {
+      try {
+        toggleDrawer(false);
+        await arenaAuth.signOut();
+        // onAuthStateChanged handles the screen transition and local state cleanup.
+        showToast('You have signed out.', 'success');
+      } catch (error) {
+        console.error('Sign-out error:', error);
+        showToast('Could not sign out. Please try again.', 'error');
+      }
+    }
+
+    window.signInWithGoogle = signInWithGoogle;
+    window.logoutUser = logoutUser;
+
+    // ==================== SECRET ADMIN TRIGGER ====================
+    function handleSecretTap() {
+      secretTapCount++;
+      clearTimeout(secretTapTimer);
+      secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1800);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        document.getElementById('modal-admin-pin').classList.remove('hidden');
+        document.getElementById('modal-admin-pin').classList.add('flex');
+      }
+    }
+
+    function closeAdminPinModal() {
+      document.getElementById('modal-admin-pin').classList.add('hidden');
+      document.getElementById('modal-admin-pin').classList.remove('flex');
+    }
+
+    function verifyAdminPin() {
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (pin === ADMIN_SECRET_PIN || pin === 'admin786') {
+        document.getElementById('admin-pin-input').value = '';
+        closeAdminPinModal();
+        openAdminPanel();
+      } else {
+        showToast('Invalid Owner PIN!', 'error');
+      }
+    }
+
+    // ==================== MAIN APP NAVIGATION & UI SYNC ====================
+    function enterMainApp() {
+      document.getElementById('screen-auth').classList.add('hidden');
+      document.getElementById('main-shell').classList.remove('hidden');
+      syncAllUserUI();
+      navigateTo('home');
+      startRoomFeed();
+    }
+
+    function syncAllUserUI() {
+      const u = appState.currentUser;
+      if (!u) return;
+      const pkrBalance = (u.coins * COIN_TO_PKR).toFixed(2);
+
+      // Header badge
+      document.getElementById('header-coins-badge').textContent = u.coins.toLocaleString();
+
+      // 3-Line Drawer (Balance on Top, Coins Underneath)
+      document.getElementById('drawer-dp').src = u.dp;
+      document.getElementById('drawer-name').textContent = u.name;
+      document.getElementById('drawer-id').textContent = `ID: ${u.id}`;
+      document.getElementById('drawer-balance-pkr').textContent = `${pkrBalance} PKR`;
+      document.getElementById('drawer-coins-count').textContent = `${u.coins.toLocaleString()} Coins`;
+
+      // Wallet Page
+      document.getElementById('wallet-balance-pkr').textContent = `${pkrBalance} PKR`;
+      document.getElementById('wallet-coins-total').textContent = `${u.coins.toLocaleString()} Coins`;
+
+      // Withdraw Page
+      document.getElementById('withdraw-available-coins').textContent = `${u.coins.toLocaleString()} Coins`;
+      document.getElementById('withdraw-available-pkr').textContent = `${pkrBalance} PKR`;
+
+      // Profile Page
+      document.getElementById('profile-dp').src = u.dp;
+      document.getElementById('profile-name').textContent = u.name;
+      document.getElementById('profile-id').textContent = `ID: ${u.id} Ã¢â‚¬Â¢ ARENA LIVE Creator`;
+      document.getElementById('profile-bio').textContent = u.bio || 'Live streamer on ARENA LIVE Ã¢Å“Â¨';
+      document.getElementById('profile-coins-stat').textContent = u.coins.toLocaleString();
+      document.getElementById('profile-balance-pkr').textContent = `${pkrBalance} PKR`;
+      document.getElementById('profile-coins-sub').textContent = `${u.coins.toLocaleString()} Coins`;
+
+      // Giftbox coins
+      document.getElementById('giftbox-user-coins').textContent = u.coins.toLocaleString();
+    }
+
+    function toggleDrawer(open) {
+      const drawer = document.getElementById('side-drawer');
+      const overlay = document.getElementById('side-drawer-overlay');
+      if (open) {
+        syncAllUserUI();
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('-translate-x-full');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('-translate-x-full');
+      }
+    }
+
+    function navigateTo(page) {
+      ['home', 'wallet', 'withdraw', 'profile'].forEach(p => {
+        document.getElementById(`page-${p}`).classList.add('hidden');
+      });
+      document.getElementById(`page-${page}`).classList.remove('hidden');
+
+      document.getElementById('nav-home').className = page === 'home' ? 'flex flex-col items-center gap-1 text-neonPink' : 'flex flex-col items-center gap-1 text-slate-400';
+      document.getElementById('nav-profile').className = page === 'profile' ? 'flex flex-col items-center gap-1 text-neonPink' : 'flex flex-col items-center gap-1 text-slate-400';
+      syncAllUserUI();
+    }
+
+    // ==================== HOME LIVE ROOMS GRID ====================
+    function filterRooms(mode) {
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.className = 'filter-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-card text-slate-300 border border-white/10 whitespace-nowrap';
+      });
+      document.getElementById(`filter-${mode}`).className = 'filter-chip px-4 py-1.5 rounded-full text-xs font-bold bg-neonPink text-white whitespace-nowrap';
+      renderLiveRooms(mode);
+    }
+
+    function renderLiveRooms(filter = 'all') {
+      const grid = document.getElementById('rooms-grid');
+      const rooms = (liveState.firestoreRooms || []).filter(r => r.active === true);
+      document.getElementById('live-count-label').textContent = `${rooms.length} Rooms Live`;
+      if (!rooms.length) {
+        grid.innerHTML = `<div class="col-span-2 text-center py-12 text-slate-400 text-xs"><i class="fa-solid fa-microphone-slash text-2xl mb-3 block text-purple-300"></i>Abhi koi live room nahi. Pehla voice room start karo.</div>`;
+        return;
+      }
+      grid.innerHTML = rooms.map(room => `
+        <div onclick="joinLiveRoom('${room.id}')" class="relative rounded-3xl overflow-hidden aspect-[3/4] bg-card border border-white/10 cursor-pointer group active:scale-98 transition shadow-lg">
+          <img src="${room.hostDp || ''}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="${room.hostName || 'Host'}" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/40"></div>
+          <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold shadow">Ã°Å¸Å½â„¢Ã¯Â¸Â VOICE LIVE</span>
+            <span class="px-2 py-0.5 rounded-full bg-black/60 text-[10px] font-bold text-white"><i class="fa-solid fa-users text-pink-400"></i> ${Number(room.viewerCount || 0)}</span>
+          </div>
+          <div class="absolute bottom-2.5 left-2.5 right-2.5">
+            <p class="text-xs font-bold text-white line-clamp-1 mb-1.5">${escapeRoomText(room.title || 'Live Voice Room')}</p>
+            <div class="flex items-center gap-1.5">
+              <img src="${room.hostDp || ''}" class="w-6 h-6 rounded-full object-cover border border-white/60" alt="DP" />
+              <span class="text-[11px] font-semibold text-slate-200 truncate">${escapeRoomText(room.hostName || 'Host')}</span>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    // ==================== WALLET & EASYPAISA PURCHASE ====================
+    const PACKAGES = [
+      { coins: 100, popular: false },
+      { coins: 500, popular: true },
+      { coins: 1000, popular: false },
+      { coins: 5000, popular: false }
+    ];
+
+    function renderCoinPackages() {
+      const grid = document.getElementById('coin-packages-grid');
+      grid.innerHTML = PACKAGES.map(pkg => {
+        const pkr = (pkg.coins * COIN_TO_PKR).toFixed(0);
+        const usd = ((pkg.coins * COIN_TO_PKR) / PKR_TO_USD).toFixed(2);
+        const isSelected = appState.selectedPackageCoins === pkg.coins;
+        return `
+          <button type="button" onclick="selectCoinPackage(${pkg.coins})" class="relative p-3.5 rounded-2xl border text-left transition ${isSelected ? 'bg-amber-500/20 border-amber-400 shadow-lg shadow-amber-500/10' : 'glass border-white/10 hover:border-white/25'}">
+            ${pkg.popular ? '<span class="absolute -top-2 right-2 px-2 py-0.5 rounded-full bg-neonPink text-[9px] font-extrabold text-white">POPULAR</span>' : ''}
+            <div class="flex items-center gap-1.5 text-amber-400 font-black text-base">
+              <i class="fa-solid fa-coins"></i>
+              <span>${pkg.coins.toLocaleString()}</span>
+            </div>
+            <div class="text-xs font-bold text-white mt-1">${pkr} PKR</div>
+            <div class="text-[10px] text-slate-400">Ã¢â€°Ë† $${usd} USD</div>
+          </button>
+        `;
+      }).join('');
+      updateSelectedPackageSummary();
+    }
+
+    function selectCoinPackage(coins) {
+      appState.selectedPackageCoins = coins;
+      document.getElementById('custom-coin-input').value = '';
+      renderCoinPackages();
+    }
+
+    function selectCustomCoins(val) {
+      const num = parseInt(val, 10);
+      if (num && num > 0) {
+        appState.selectedPackageCoins = num;
+        renderCoinPackages();
+      }
+    }
+
+    function updateSelectedPackageSummary() {
+      const c = appState.selectedPackageCoins || 500;
+      const pkr = (c * COIN_TO_PKR).toFixed(2);
+      const usd = ((c * COIN_TO_PKR) / PKR_TO_USD).toFixed(2);
+      document.getElementById('selected-coins-text').textContent = `${c.toLocaleString()} Coins`;
+      document.getElementById('selected-pkr-text').textContent = `${pkr} PKR`;
+      document.getElementById('selected-usd-text').textContent = `$${usd}`;
+    }
+
+    function copyEasyPaisaNumber() {
+      const temp = document.createElement('input');
+      temp.value = '03292231778';
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      showToast('EasyPaisa number 03292231778 copied!', 'success');
+    }
+
+    let currentPurchaseScreenshotData = '';
+    function previewPurchaseScreenshot(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        currentPurchaseScreenshotData = ev.target.result;
+        const img = document.getElementById('purchase-preview-img');
+        img.src = currentPurchaseScreenshotData;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitCoinPurchase(e) {
+      e.preventDefault();
+      const tid = document.getElementById('purchase-tid').value.trim();
+      if (!tid || !currentPurchaseScreenshotData) {
+        showToast('Please enter TID and upload payment screenshot!', 'error');
+        return;
+      }
+      const coins = appState.selectedPackageCoins;
+      const pkr = (coins * COIN_TO_PKR).toFixed(2);
+      const usd = ((coins * COIN_TO_PKR) / PKR_TO_USD).toFixed(2);
+
+      const req = {
+        id: 'req-' + Date.now(),
+        userId: appState.currentUser.id,
+        userName: appState.currentUser.name,
+        coins,
+        pkr,
+        usd,
+        tid,
+        screenshot: currentPurchaseScreenshotData,
+        status: 'pending',
+        createdAt: new Date().toLocaleString()
+      };
+
+      appState.purchaseRequests.unshift(req);
+      saveState();
+
+      // Reset form
+      document.getElementById('purchase-tid').value = '';
+      document.getElementById('purchase-screenshot').value = '';
+      document.getElementById('purchase-preview-img').classList.add('hidden');
+      currentPurchaseScreenshotData = '';
+
+      showToast('Payment proof submitted! Admin will approve your coins shortly.', 'success');
+    }
+
+    // ==================== WITHDRAW COINS -> DIRECT WHATSAPP (03292231778) ====================
+    function updateWithdrawCalc(val) {
+      const gross = Math.max(0, parseInt(val, 10) || 0);
+      const fee = Math.round(gross * 0.10);
+      const net = gross - fee;
+      document.getElementById('withdraw-calc-pkr').textContent =
+        `${(net * COIN_TO_PKR).toFixed(2)} PKR (10% fee: ${fee} coins)`;
+    }
+
+    async function submitWithdrawRequest(e) {
+      e.preventDefault();
+      const coins = parseInt(document.getElementById('withdraw-coins-input').value, 10);
+      const method = document.getElementById('withdraw-method').value;
+      const holder = document.getElementById('withdraw-holder').value.trim();
+      const account = document.getElementById('withdraw-account').value.trim();
+
+      if (!Number.isSafeInteger(coins) || coins <= 0) {
+        showToast('Enter valid coins amount', 'error');
+        return;
+      }
+      if (!holder || !account) {
+        showToast('Account holder aur number enter karo.', 'error');
+        return;
+      }
+      if (coins > appState.currentUser.coins) {
+        showToast('Insufficient coins balance!', 'error');
+        return;
+      }
+
+      const submitButton = e.submitter || document.querySelector('#page-withdraw button[type="submit"]');
+      const oldText = submitButton?.textContent || '';
+      if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Processing...'; }
+
+      try {
+        const result = await secureApi('/withdraw', { coins, method, holder, account });
+        const wReq = result.withdrawal;
+        appState.currentUser.coins = result.balance;
+        const uIdx = appState.users.findIndex(u => u.uid === arenaAuth.currentUser.uid || u.id === arenaAuth.currentUser.uid);
+        if (uIdx >= 0) appState.users[uIdx].coins = result.balance;
+        appState.withdrawRequests.unshift(wReq);
+        saveState();
+        syncAllUserUI();
+
+        const message =
+          `Ã°Å¸â€â€ *NEW COIN WITHDRAWAL REQUEST* Ã°Å¸â€â€\n\n` +
+          `Ã°Å¸â€˜Â¤ *User:* ${wReq.userName} (${wReq.userId})\n` +
+          `Ã°Å¸Âªâ„¢ *Coins Withdrawn:* ${wReq.grossCoins} Coins\n` +
+          `Ã¢Å“â€šÃ¯Â¸Â *Platform Fee (10%):* ${wReq.feeCoins} Coins\n` +
+          `Ã°Å¸â€™Âµ *Net Payout:* ${wReq.payoutCoins} Coins / ${wReq.payoutPkr} PKR\n` +
+          `Ã°Å¸ÂÂ¦ *Method:* ${wReq.method}\n` +
+          `Ã°Å¸â€œÂ *Account Name:* ${wReq.holder}\n` +
+          `Ã°Å¸â€œÂ± *Account Number:* ${wReq.account}\n` +
+          `Ã¢ÂÂ° *Time:* ${wReq.date}`;
+        const waUrl = `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(message)}`;
+        document.getElementById('whatsapp-direct-link').href = waUrl;
+        document.getElementById('whatsapp-redirect-box').classList.remove('hidden');
+        document.getElementById('withdraw-coins-input').value = '';
+        showToast(`Withdrawal request saved. 10% cut, ${wReq.payoutCoins} coins payout.`, 'success');
+        window.open(waUrl, '_blank');
+      } catch (error) {
+        console.error('Withdrawal error:', error);
+        showToast(error.message || 'Withdrawal request submit nahi hui.', 'error');
+      } finally {
+        if (submitButton) { submitButton.disabled = false; submitButton.textContent = oldText || 'Submit & Send to WhatsApp'; }
+      }
+    }
+
+    // ==================== EDIT PROFILE (CUSTOM DP FROM GALLERY) ====================
+    let tempEditedDp = '';
+    let selectedProfileImageFile = null;
+
+    function openEditProfileModal() {
+      selectedProfileImageFile = null;
+      tempEditedDp = appState.currentUser.dp;
+      document.getElementById('edit-dp-preview').src = tempEditedDp;
+      document.getElementById('edit-name-input').value = appState.currentUser.name;
+      document.getElementById('edit-bio-input').value = appState.currentUser.bio || '';
+      document.getElementById('modal-edit-profile').classList.remove('hidden');
+      document.getElementById('modal-edit-profile').classList.add('flex');
+    }
+
+    function closeEditProfileModal() {
+      document.getElementById('modal-edit-profile').classList.add('hidden');
+      document.getElementById('modal-edit-profile').classList.remove('flex');
+    }
+
+    function handleEditDpUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image.', 'error');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Profile image must be smaller than 5 MB.', 'error');
+        e.target.value = '';
+        return;
+      }
+      selectedProfileImageFile = file;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        tempEditedDp = ev.target.result;
+        document.getElementById('edit-dp-preview').src = tempEditedDp;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function uploadProfileImageToCloudinary(file) {
+      const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+      formData.append('folder', 'arena_profiles');
+      const response = await fetch(endpoint, { method: 'POST', body: formData });
+      const result = await response.json();
+      if (!response.ok) {
+        console.error('Cloudinary upload error:', result);
+        throw new Error(result.error?.message || 'Cloudinary image upload failed.');
+      }
+      return result.secure_url;
+    }
+
+    async function saveProfileChanges(e) {
+      e.preventDefault();
+      if (!appState.currentUser || !arenaAuth.currentUser) {
+        showToast('Please sign in again.', 'error');
+        return;
+      }
+
+      const saveButton = e.submitter || document.querySelector('#modal-edit-profile button[type="submit"]');
+      const originalText = saveButton ? saveButton.textContent : '';
+      if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'Saving...'; }
+
+      try {
+        const newName = document.getElementById('edit-name-input').value.trim();
+        const newBio = document.getElementById('edit-bio-input').value.trim();
+        if (!newName || newName.length > 40 || newBio.length > 120) {
+          throw new Error('Name (1-40) aur Bio (maximum 120 characters) honi chahiye.');
+        }
+
+        let finalDp = appState.currentUser.dp;
+        if (selectedProfileImageFile) {
+          finalDp = await uploadProfileImageToCloudinary(selectedProfileImageFile);
+        }
+
+        const profileData = {
+          name: newName,
+          bio: newBio,
+          email: arenaAuth.currentUser.email || '',
+          dp: finalDp,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        await arenaDb.collection('users').doc(arenaAuth.currentUser.uid).set(profileData, { merge: true });
+
+        appState.currentUser.name = newName;
+        appState.currentUser.bio = newBio;
+        appState.currentUser.dp = finalDp;
+        appState.currentUser.email = profileData.email;
+        const idx = appState.users.findIndex(u => u.uid === arenaAuth.currentUser.uid || u.id === arenaAuth.currentUser.uid);
+        if (idx !== -1) appState.users[idx] = { ...appState.currentUser };
+
+        selectedProfileImageFile = null;
+        saveState();
+        syncAllUserUI();
+        closeEditProfileModal();
+        showToast('Profile & DP saved successfully!', 'success');
+      } catch (error) {
+        console.error('Profile save error:', error);
+        showToast(error.message || 'Profile save failed. Please try again.', 'error');
+      } finally {
+        if (saveButton) { saveButton.disabled = false; saveButton.textContent = originalText || 'Save Profile'; }
+      }
+    }
+
+    // ==================== LIVE STREAMING ROOM (HOST VS VIEWER) ====================
+    function openGoLiveModal() {
+      document.getElementById('modal-golive').classList.remove('hidden');
+      document.getElementById('modal-golive').classList.add('flex');
+    }
+
+    function closeGoLiveModal() {
+      document.getElementById('modal-golive').classList.add('hidden');
+      document.getElementById('modal-golive').classList.remove('flex');
+    }
+
+    function selectGoLiveMode(mode) {
+      liveState.goLiveSelectedMode = mode;
+      document.getElementById('mode-btn-video').className = mode === 'video' ? 'py-2.5 rounded-xl bg-neonPink text-white font-bold text-xs' : 'py-2.5 rounded-xl bg-white/5 text-slate-300 border border-white/10 font-bold text-xs';
+      document.getElementById('mode-btn-guest').className = mode === 'guest' ? 'py-2.5 rounded-xl bg-neonPink text-white font-bold text-xs' : 'py-2.5 rounded-xl bg-white/5 text-slate-300 border border-white/10 font-bold text-xs';
+    }
+
+    async function startHostingLiveRoom() {
+      if (!appState.currentUser || !arenaAuth.currentUser) return showToast('Please sign in first.', 'error');
+      if (!window.AgoraRTC) return showToast('Agora audio SDK load nahi hua. Internet check karo.', 'error');
+      const title = document.getElementById('golive-title').value.trim() || 'Live Voice Room';
+      closeGoLiveModal();
+      try {
+        liveState.earnedThisStream = 0;
+      const roomRef = arenaDb.collection('liveRooms').doc();
+        const room = {
+          hostUid: arenaAuth.currentUser.uid,
+          hostName: appState.currentUser.name,
+          hostDp: appState.currentUser.dp || '',
+          title: title.slice(0, 80),
+          mode: 'voice',
+          active: true,
+          viewerCount: 0,
+          totalEarnedCoins: 0,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          lastHeartbeat: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await roomRef.set(room);
+        await enterLiveRoom({ id: roomRef.id, ...room }, true);
+      } catch (error) {
+        console.error('Create voice room error:', error);
+        showToast('Room create nahi hua. Firestore liveRooms rules check karo.', 'error');
+      }
+    }
+
+    async function joinLiveRoom(roomId) {
+      try {
+        const snap = await arenaDb.collection('liveRooms').doc(roomId).get();
+        if (!snap.exists || !snap.data().active) return showToast('Ye live room ab available nahi.', 'error');
+        await enterLiveRoom({ id: snap.id, ...snap.data() }, false);
+      } catch (error) {
+        console.error('Join room lookup error:', error);
+        showToast('Room join nahi hua. Firestore rules check karo.', 'error');
+      }
+    }
+
+    // Local token API: on mobile, use the computer's LAN hostname/IP
+    // (the same host serving this page), not the phone's localhost.
+    const TOKEN_SERVER_URL = `${window.location.protocol}//${window.location.hostname}:3000`;
+
+    async function requestAgoraToken(channel) {
+      const user = arenaAuth.currentUser;
+      if (!user) throw new Error('Please sign in before joining a voice room.');
+      const firebaseIdToken = await user.getIdToken(true);
+      const response = await fetch(`${TOKEN_SERVER_URL}/rtc-token`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${firebaseIdToken}`
+        },
+        body: JSON.stringify({ channel })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || `Token server error (${response.status})`);
+      }
+      if (!data.token || !data.appId || !Number.isInteger(data.uid)) {
+        throw new Error('Token server returned an invalid response.');
+      }
+      return data;
+    }
+
+    async function secureApi(path, payload) {
+      const user = arenaAuth.currentUser;
+      if (!user) throw new Error('Please sign in again.');
+      const idToken = await user.getIdToken(true);
+      const response = await fetch(`${TOKEN_SERVER_URL}${path}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${idToken}`
+        },
+        body: JSON.stringify(payload || {})
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `Server error (${response.status})`);
+      return data;
+    }
+
+    let isEnteringLiveRoom = false;
+
+    async function enterLiveRoom(room, isHost) {
+      if (isEnteringLiveRoom) {
+        showToast('Room connection already in progress. Please wait.', 'info');
+        return;
+      }
+      isEnteringLiveRoom = true;
+      if (!window.AgoraRTC) {
+        isEnteringLiveRoom = false;
+        throw new Error('Agora SDK missing');
+      }
+      liveState.activeRoom = room;
+      liveState.isHost = isHost;
+      liveState.isGuestMode = true;
+      liveState.totalSeats = 17;
+      liveState.seats = [];
+      liveState.earnedThisStream = 0;
+      liveState.isPkActive = false;
+      currentRoomDocId = room.id;
+      selectedGiftRecipientUid = room.hostUid || '';
+
+      document.getElementById('room-host-dp').src = room.hostDp || '';
+      document.getElementById('room-host-name').textContent = room.hostName || 'Host';
+      document.getElementById('room-title-sub').textContent = room.title || 'Voice Room';
+      document.getElementById('room-viewers-count').textContent = '1';
+      document.getElementById('live-camera-feed').classList.add('hidden');
+      document.getElementById('guest-seats-stage').classList.remove('hidden');
+      document.getElementById('guest-seats-stage').classList.add('flex');
+      document.getElementById('pk-battle-arena').classList.add('hidden');
+      document.getElementById('guest-stage-host-dp').src = room.hostDp || '';
+      document.getElementById('guest-stage-host-name').textContent = room.hostName || 'Host';
+      document.getElementById('host-earned-pill').classList.toggle('hidden', !isHost);
+      liveState.earnedThisStream = 0;
+      document.getElementById('host-live-earned').textContent = '0';
+      document.getElementById('btn-host-battle').classList.add('hidden');
+      document.getElementById('btn-host-guest').classList.add('hidden');
+      document.getElementById('host-seat-controls').classList.add('hidden');
+      document.getElementById('room-follow-btn').classList.toggle('hidden', isHost);
+      document.getElementById('host-mic-panel').classList.toggle('hidden', !isHost);
+      document.getElementById('btn-mic-request').classList.toggle('hidden', isHost);
+      document.getElementById('btn-mic-toggle').classList.toggle('hidden', !isHost);
+      document.getElementById('mic-status').textContent = isHost ? 'Host Ã¢â‚¬Â¢ Mic on' : 'Listener Ã¢â‚¬Â¢ Mic off';
+      document.getElementById('live-chat-messages').innerHTML = '';
+      document.getElementById('screen-live-room').classList.remove('hidden');
+      document.getElementById('screen-live-room').classList.add('flex');
+
+      try {
+       agoraClient = AgoraRTC.createClient({ mode: 'live', codec: 'vp8' });
+        agoraClient.on('user-published', async (remoteUser, mediaType) => {
+          await agoraClient.subscribe(remoteUser, mediaType);
+          if (mediaType === 'audio' && remoteUser.audioTrack) remoteUser.audioTrack.play();
+        });
+        agoraClient.on('user-unpublished', () => {});
+        agoraClient.on('user-left', () => {});
+        await agoraClient.setClientRole(isHost ? 'host' : 'audience');
+        const agoraCredentials = await requestAgoraToken(room.id);
+        await agoraClient.join(
+          agoraCredentials.appId,
+          room.id,
+          agoraCredentials.token,
+          agoraCredentials.uid
+        );
+
+        currentParticipantRef = arenaDb.collection('liveRooms').doc(room.id)
+          .collection('participants').doc(arenaAuth.currentUser.uid);
+        await currentParticipantRef.set({
+          uid: arenaAuth.currentUser.uid,
+          name: appState.currentUser.name,
+          dp: appState.currentUser.dp || '',
+          isHost: !!isHost,
+          micGranted: !!isHost,
+          micRequest: false,
+          muted: !isHost,
+          joinedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        if (isHost) {
+          await publishLocalMic(true);
+          await arenaDb.collection('liveRooms').doc(room.id).update({
+            lastHeartbeat: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } else {
+          localMicGranted = false;
+          localMicMuted = true;
+          updateMicControls();
+        }
+        listenRoomParticipants(room.id);
+        listenRoomGifts(room.id);
+        listenRoomChat(room.id);
+        if (roomDocUnsubscribe) roomDocUnsubscribe();
+        roomDocUnsubscribe = arenaDb.collection('liveRooms').doc(room.id).onSnapshot(roomSnap => {
+          if (!roomSnap.exists) return;
+          const roomData = roomSnap.data() || {};
+          if (liveState.isHost && liveState.activeRoom?.id === room.id) {
+            liveState.earnedThisStream = Math.max(0, Number(roomData.totalEarnedCoins) || 0);
+            document.getElementById('host-live-earned').textContent = liveState.earnedThisStream.toLocaleString();
+          }
+          if (roomData.active === false && !liveState.isHost && liveState.activeRoom?.id === room.id) {
+            showToast('Host ne live room end kar diya.', 'info');
+            leaveOrEndRoom(true);
+          }
+        });
+        heartbeatTimer = setInterval(async () => {
+          if (!currentParticipantRef) return;
+          try {
+            await currentParticipantRef.update({ lastSeen: firebase.firestore.FieldValue.serverTimestamp() });
+            if (liveState.isHost && currentRoomDocId) {
+              await arenaDb.collection('liveRooms').doc(currentRoomDocId).update({
+                lastHeartbeat: firebase.firestore.FieldValue.serverTimestamp()
+              });
+            }
+          } catch (e) { console.warn('Presence heartbeat:', e); }
+        }, 20000);
+      } catch (error) {
+        console.error('Agora room join error:', error);
+        const detail = error?.message || error?.code || String(error) || 'Unknown connection error';
+        showToast(`Audio room connect nahi hua: ${detail}`, 'error');
+        await cleanupVoiceConnection(false);
+        document.getElementById('screen-live-room').classList.add('hidden');
+        document.getElementById('screen-live-room').classList.remove('flex');
+      } finally {
+        isEnteringLiveRoom = false;
+      }
+    }
+
+    async function publishLocalMic(startUnmuted = false) {
+      if (!agoraClient || !liveState.activeRoom) return;
+      if (!liveState.isHost && !localMicGranted) return;
+      try {
+        // Mobile browsers block microphone capture on insecure LAN HTTP pages.
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+          throw new Error('MOBILE_MIC_REQUIRES_HTTPS');
+        }
+        if (!agoraMicTrack) {
+          agoraMicTrack = await AgoraRTC.createMicrophoneAudioTrack();
+          localMicMuted = !startUnmuted;
+          await agoraMicTrack.setEnabled(!!startUnmuted);
+          await agoraClient.publish([agoraMicTrack]);
+        } else {
+          await agoraMicTrack.setEnabled(!localMicMuted);
+        }
+        updateMicControls();
+      } catch (error) {
+        console.error('Microphone publish error:', error);
+        if (error?.message === 'MOBILE_MIC_REQUIRES_HTTPS') {
+          showToast('Mobile mic ke liye website HTTPS par kholni hogi. LAN wala http:// address mic allow nahi karta.', 'error');
+        } else {
+          showToast(`Mic start nahi hua: ${error?.message || 'Browser permission allow karo.'}`, 'error');
+        }
+      }
+    }
+
+    async function requestRoomMic() {
+      if (!currentParticipantRef || liveState.isHost) return;
+      try {
+        await currentParticipantRef.update({
+          micRequest: true,
+          lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast('Mic request host ko bhej di gayi.', 'success');
+        document.getElementById('mic-status').textContent = 'Mic request sent';
+      } catch (error) {
+        console.error('Mic request error:', error);
+        showToast('Mic request send nahi hui.', 'error');
+      }
+    }
+
+    async function toggleRoomMic() {
+      if (!liveState.isHost && !localMicGranted) {
+        showToast('Pehle host se mic permission lo.', 'error');
+        return;
+      }
+      if (!agoraMicTrack) {
+        await publishLocalMic(liveState.isHost);
+        if (!agoraMicTrack) return;
+      } else {
+        localMicMuted = !localMicMuted;
+        await agoraMicTrack.setEnabled(!localMicMuted);
+        if (currentParticipantRef) {
+          currentParticipantRef.update({ muted: localMicMuted }).catch(console.error);
+        }
+      }
+      updateMicControls();
+    }
+
+    function updateMicControls() {
+      const btn = document.getElementById('btn-mic-toggle');
+      const status = document.getElementById('mic-status');
+      if (liveState.isHost || localMicGranted) {
+        document.getElementById('btn-mic-request').classList.add('hidden');
+        btn.classList.remove('hidden');
+        btn.innerHTML = localMicMuted
+          ? '<i class="fa-solid fa-microphone-slash mr-1"></i> Unmute Mic'
+          : '<i class="fa-solid fa-microphone mr-1"></i> Mute Mic';
+        status.textContent = localMicMuted ? 'Mic muted' : 'Mic live';
+      } else {
+        btn.classList.add('hidden');
+        document.getElementById('btn-mic-request').classList.remove('hidden');
+        status.textContent = 'Listener Ã¢â‚¬Â¢ Mic off';
+      }
+    }
+
+    function listenRoomParticipants(roomId) {
+      if (participantsUnsubscribe) participantsUnsubscribe();
+      participantsUnsubscribe = arenaDb.collection('liveRooms').doc(roomId)
+        .collection('participants').onSnapshot(async (snapshot) => {
+          roomParticipants = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          const me = roomParticipants.find(p => p.id === arenaAuth.currentUser?.uid);
+          if (me && !liveState.isHost) {
+            const wasGranted = localMicGranted;
+            localMicGranted = !!me.micGranted;
+            if (localMicGranted && !wasGranted) {
+              localMicMuted = true;
+              await agoraClient?.setClientRole('host');
+              await publishLocalMic(false);
+              showToast('Host ne mic permission de di. Ab mic unmute kar sakte ho.', 'success');
+            } else if (!localMicGranted && wasGranted) {
+              await revokeLocalMic();
+              showToast('Host ne mic permission revoke kar di.', 'error');
+            }
+            updateMicControls();
+          }
+          renderVoiceParticipants();
+          renderGiftRecipientChoices();
+          if (liveState.activeRoom) {
+            document.getElementById('room-viewers-count').textContent = String(roomParticipants.length);
+            if (liveState.isHost) {
+              arenaDb.collection('liveRooms').doc(roomId).update({ viewerCount: roomParticipants.length }).catch(console.warn);
+            }
+          }
+        }, error => {
+          console.error('Participants listener error:', error);
+          showToast('Participants load nahi ho rahe. Firestore rules check karo.', 'error');
+        });
+    }
+
+    function renderVoiceParticipants() {
+      liveState.seats = roomParticipants.slice(0, 17);
+      liveState.totalSeats = 17;
+      const grid = document.getElementById('guest-seats-grid');
+      if (!grid) return;
+      grid.innerHTML = roomParticipants.slice(0, 17).map(p => `
+        <div class="flex flex-col items-center p-1.5 rounded-2xl bg-white/5 border ${p.micGranted ? 'border-emerald-500/40' : 'border-white/10'}">
+          <div class="relative">
+            <img src="${p.dp || ''}" class="w-11 h-11 rounded-full object-cover border border-neonPink" alt="">
+            <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full ${p.muted ? 'bg-slate-500' : 'bg-emerald-500'} text-[8px] flex items-center justify-center text-slate-950">
+              <i class="fa-solid ${p.muted ? 'fa-microphone-slash' : 'fa-microphone'}"></i>
+            </span>
+          </div>
+          <span class="text-[10px] font-bold text-white mt-1 truncate max-w-[62px]">${escapeRoomText(p.name || 'User')}</span>
+        </div>`).join('');
+      if (liveState.isHost) {
+        const panel = document.getElementById('host-mic-list');
+        panel.innerHTML = roomParticipants.filter(p => !p.isHost).map(p => `
+          <div class="flex items-center justify-between gap-2 text-[10px]">
+            <span class="text-white truncate">${escapeRoomText(p.name || 'User')} ${p.micRequest ? 'Ã¢â‚¬Â¢ Requesting' : ''}</span>
+            ${p.micGranted
+              ? `<button onclick="setGuestMicPermission('${p.id}',false)" class="px-2 py-1 rounded bg-red-500/20 text-red-200">Revoke</button>`
+              : `<button onclick="setGuestMicPermission('${p.id}',true)" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-200">Allow Mic</button>`}
+          </div>`).join('') || '<div class="text-[10px] text-slate-400">No guests yet.</div>';
+      }
+    }
+
+    async function setGuestMicPermission(uid, allowed) {
+      if (!liveState.isHost || !currentRoomDocId) return;
+      try {
+        await arenaDb.collection('liveRooms').doc(currentRoomDocId).collection('participants').doc(uid)
+          .update({ micGranted: !!allowed, micRequest: false });
+      } catch (error) {
+        console.error('Host mic permission error:', error);
+        showToast('Mic permission update nahi hui.', 'error');
+      }
+    }
+
+    async function revokeLocalMic() {
+      try {
+        if (agoraClient && agoraMicTrack) await agoraClient.unpublish([agoraMicTrack]);
+        if (agoraMicTrack) { agoraMicTrack.stop(); agoraMicTrack.close(); agoraMicTrack = null; }
+        localMicMuted = true;
+        if (agoraClient) await agoraClient.setClientRole('audience');
+        updateMicControls();
+      } catch (error) { console.error('Mic revoke error:', error); }
+    }
+
+    async function cleanupVoiceConnection(endRoom = false) {
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      heartbeatTimer = null;
+      if (participantsUnsubscribe) participantsUnsubscribe();
+      participantsUnsubscribe = null;
+      if (giftFeedUnsubscribe) giftFeedUnsubscribe();
+      giftFeedUnsubscribe = null;
+      if (chatFeedUnsubscribe) chatFeedUnsubscribe();
+      chatFeedUnsubscribe = null;
+      giftFeedInitialised = false;
+      if (roomDocUnsubscribe) roomDocUnsubscribe();
+      roomDocUnsubscribe = null;
+      if (currentParticipantRef) {
+        try { await currentParticipantRef.delete(); } catch (e) { console.warn(e); }
+      }
+      if (agoraClient) {
+        try {
+          if (agoraMicTrack) await agoraClient.unpublish([agoraMicTrack]);
+          await agoraClient.leave();
+        } catch (e) { console.warn(e); }
+      }
+      if (agoraMicTrack) { agoraMicTrack.stop(); agoraMicTrack.close(); }
+      agoraMicTrack = null;
+      agoraClient = null;
+      currentParticipantRef = null;
+      roomParticipants = [];
+      if (endRoom && currentRoomDocId) {
+        try {
+          await arenaDb.collection('liveRooms').doc(currentRoomDocId).update({
+            active: false,
+            endedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            viewerCount: 0
+          });
+        } catch (e) { console.warn('Room end update:', e); }
+      }
+      currentRoomDocId = null;
+      localMicGranted = false;
+      localMicMuted = true;
+    }
+
+    function updateRoomStageLayout() {
+      const camFeed = document.getElementById('live-camera-feed');
+      const guestStage = document.getElementById('guest-seats-stage');
+      const pkArena = document.getElementById('pk-battle-arena');
+
+      // Hide both overlays first
+      guestStage.classList.add('hidden');
+      pkArena.classList.add('hidden');
+
+      if (liveState.isPkActive) {
+        // Full PK Battle Page Mode
+        camFeed.classList.add('opacity-20');
+        pkArena.classList.remove('hidden');
+        pkArena.classList.add('flex');
+      } else if (liveState.isGuestMode) {
+        // Guest Selected -> Camera OFF + Host DP + 17 Seats
+        camFeed.classList.add('hidden');
+        guestStage.classList.remove('hidden');
+        guestStage.classList.add('flex');
+        document.getElementById('guest-stage-host-dp').src = liveState.activeRoom.hostDp;
+        document.getElementById('guest-stage-host-name').textContent = liveState.activeRoom.hostName;
+        renderGuestSeats();
+      } else {
+        // Normal On-Camera Live Mode
+        camFeed.classList.remove('hidden', 'opacity-20');
+      }
+    }
+
+    // ==================== MULTI-GUEST MODE (CAMERA OFF + UP TO 17 SEATS + KICK) ====================
+    function toggleGuestMode() {
+      if (!liveState.isHost) return;
+      if (liveState.isPkActive) {
+        showToast('Finish 1v1 Battle before switching to Guest mode!', 'info');
+        return;
+      }
+      liveState.isGuestMode = !liveState.isGuestMode;
+      updateRoomStageLayout();
+      showToast(liveState.isGuestMode ? 'Camera OFF Ã¢â‚¬â€ 17-Seat Guest Mode Active!' : 'Camera ON Ã¢â‚¬â€ Voice Live Active!', 'info');
+    }
+
+    function changeSeatCount(delta) {
+      if (!liveState.isHost) return;
+      const next = liveState.totalSeats + delta;
+      if (next < 2 || next > 17) {
+        showToast('Seats can be between 2 and 17!', 'info');
+        return;
+      }
+      liveState.totalSeats = next;
+      renderGuestSeats();
+    }
+
+    function renderGuestSeats() {
+      document.getElementById('seat-count-indicator').textContent = `${liveState.totalSeats}/17`;
+      const grid = document.getElementById('guest-seats-grid');
+      let html = '';
+      for (let i = 0; i < liveState.totalSeats; i++) {
+        const occupant = liveState.seats[i];
+        if (occupant) {
+          html += `
+            <div onclick="openSeatManageModal(${i})" class="flex flex-col items-center p-1.5 rounded-2xl bg-white/5 border border-pink-500/30 cursor-pointer">
+              <div class="relative">
+                <img src="${occupant.dp}" class="w-11 h-11 rounded-full object-cover border border-neonPink speaking-ring" alt="${occupant.name}" />
+                <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-[8px] flex items-center justify-center text-slate-950 font-black">
+                  <i class="fa-solid fa-microphone"></i>
+                </span>
+              </div>
+              <span class="text-[10px] font-bold text-white mt-1 truncate max-w-[62px]">${occupant.name}</span>
+            </div>
+          `;
+        } else {
+          html += `
+            <div onclick="openSeatManageModal(${i})" class="flex flex-col items-center justify-center p-1.5 rounded-2xl bg-black/40 border border-dashed border-white/15 cursor-pointer hover:border-pink-400/50">
+              <div class="w-11 h-11 rounded-full bg-white/5 flex items-center justify-center text-slate-400 text-xs">
+                <i class="fa-solid fa-plus"></i>
+              </div>
+              <span class="text-[10px] text-slate-400 mt-1">Seat ${i + 1}</span>
+            </div>
+          `;
+        }
+      }
+      grid.innerHTML = html;
+    }
+
+    function openSeatManageModal(seatIdx) {
+      const occupant = liveState.seats[seatIdx];
+      const title = document.getElementById('seat-modal-title');
+      const actions = document.getElementById('seat-modal-actions');
+
+      if (!liveState.isHost) {
+        // Viewer wants to sit on empty seat
+        if (!occupant) {
+          liveState.seats[seatIdx] = { id: appState.currentUser.id, name: appState.currentUser.name, dp: appState.currentUser.dp };
+          renderGuestSeats();
+          appendSystemChat(`Ã°Å¸Å½â„¢Ã¯Â¸Â ${appState.currentUser.name} joined Guest Seat #${seatIdx + 1}`);
+        }
+        return;
+      }
+
+      // Host controls: Seat a viewer or KICK occupant!
+      title.textContent = `Manage Seat #${seatIdx + 1}`;
+      if (occupant) {
+        actions.innerHTML = `
+          <div class="text-xs text-slate-300 mb-2">Occupied by <b>${occupant.name}</b></div>
+          <button onclick="kickUserFromSeat(${seatIdx})" class="w-full py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs">
+            <i class="fa-solid fa-user-slash mr-1"></i> Kick User from Seat & Room
+          </button>
+        `;
+      } else {
+        actions.innerHTML = SAMPLE_GUESTS.map(g => `
+          <button onclick="assignGuestToSeat(${seatIdx}, '${g.id}')" class="w-full p-2 rounded-xl bg-white/5 hover:bg-white/10 flex items-center gap-2.5 text-left">
+            <img src="${g.dp}" class="w-8 h-8 rounded-full object-cover" />
+            <span class="text-xs font-bold text-white">Invite ${g.name} to Seat</span>
+          </button>
+        `).join('');
+      }
+
+      document.getElementById('modal-seat-manage').classList.remove('hidden');
+      document.getElementById('modal-seat-manage').classList.add('flex');
+    }
+
+    function closeSeatModal() {
+      document.getElementById('modal-seat-manage').classList.add('hidden');
+      document.getElementById('modal-seat-manage').classList.remove('flex');
+    }
+
+    function assignGuestToSeat(seatIdx, guestId) {
+      const guest = SAMPLE_GUESTS.find(g => g.id === guestId);
+      if (guest) {
+        liveState.seats[seatIdx] = guest;
+        renderGuestSeats();
+        appendSystemChat(`Ã°Å¸Å½â„¢Ã¯Â¸Â Host invited ${guest.name} to Seat #${seatIdx + 1}`);
+      }
+      closeSeatModal();
+    }
+
+    function kickUserFromSeat(seatIdx) {
+      const kicked = liveState.seats[seatIdx];
+      liveState.seats[seatIdx] = null;
+      renderGuestSeats();
+      closeSeatModal();
+      if (kicked) {
+        showToast(`${kicked.name} was kicked from the room!`, 'error');
+        appendSystemChat(`Ã°Å¸Å¡Â« Host kicked ${kicked.name} from the room.`);
+      }
+    }
+
+    // ==================== 1V1 PK BATTLE (HOST-ONLY TRIGGER, 5-MIN MATCH) ====================
+    function openBattleModal() {
+      if (!liveState.isHost) return;
+      const list = document.getElementById('battle-opponents-list');
+      list.innerHTML = INITIAL_ROOMS.map(r => `
+        <div class="p-2.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <img src="${r.hostDp}" class="w-11 h-11 rounded-full object-cover border border-amber-400" alt="${r.hostName}" />
+            <div>
+              <div class="text-xs font-extrabold text-white">${r.hostName}</div>
+              <div class="text-[10px] text-emerald-400">Ã¢â€”Â Online & Ready</div>
+            </div>
+          </div>
+          <button onclick="sendPkMatchRequest('${r.hostName}', '${r.hostDp}')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-xs active:scale-95 transition">
+            Challenge 1v1
+          </button>
+        </div>
+      `).join('');
+
+      document.getElementById('modal-battle-select').classList.remove('hidden');
+      document.getElementById('modal-battle-select').classList.add('flex');
+    }
+
+    function closeBattleModal() {
+      document.getElementById('modal-battle-select').classList.add('hidden');
+      document.getElementById('modal-battle-select').classList.remove('flex');
+    }
+
+    function sendPkMatchRequest(oppName, oppDp) {
+      closeBattleModal();
+      showToast(`Sent 1v1 Battle request to ${oppName}...`, 'info');
+      setTimeout(() => {
+        showToast(`${oppName} ACCEPTED your 1v1 Battle! Ã¢Å¡â€Ã¯Â¸Â`, 'success');
+        startPkBattleWithOpponent({ name: oppName, dp: oppDp });
+      }, 1400);
+    }
+
+    function startPkBattleWithOpponent(opponent) {
+      liveState.isPkActive = true;
+      liveState.isGuestMode = false;
+      liveState.pkOpponent = opponent;
+      liveState.pkHostScore = 0;
+      liveState.pkOppScore = 0;
+      liveState.pkSecondsLeft = 300; // 5 minutes = 300 seconds
+
+      document.getElementById('pk-host-dp').src = liveState.activeRoom.hostDp;
+      document.getElementById('pk-host-name').textContent = liveState.activeRoom.hostName;
+      document.getElementById('pk-opp-dp').src = opponent.dp;
+      document.getElementById('pk-opp-name').textContent = opponent.name;
+
+      if (liveState.isHost) {
+        document.getElementById('host-pk-controls').classList.remove('hidden');
+      } else {
+        document.getElementById('host-pk-controls').classList.add('hidden');
+      }
+
+      updatePkScoreUI();
+      updateRoomStageLayout();
+
+      clearInterval(liveState.pkTimerInterval);
+      liveState.pkTimerInterval = setInterval(() => {
+        liveState.pkSecondsLeft--;
+        const mins = String(Math.floor(liveState.pkSecondsLeft / 60)).padStart(2, '0');
+        const secs = String(liveState.pkSecondsLeft % 60).padStart(2, '0');
+        document.getElementById('pk-timer-display').textContent = `${mins}:${secs}`;
+
+        // Simulate occasional opponent support so match feels alive
+        if (liveState.pkSecondsLeft % 9 === 0) {
+          liveState.pkOppScore += 50;
+          updatePkScoreUI();
+        }
+
+        if (liveState.pkSecondsLeft <= 0) {
+          finishPkBattle();
+        }
+      }, 1000);
+    }
+
+    function updatePkScoreUI() {
+      const h = liveState.pkHostScore;
+      const o = liveState.pkOppScore;
+      document.getElementById('pk-host-score').textContent = h.toLocaleString();
+      document.getElementById('pk-opp-score').textContent = o.toLocaleString();
+
+      const total = h + o;
+      const hostPct = total === 0 ? 50 : Math.min(92, Math.max(8, (h / total) * 100));
+      document.getElementById('pk-progress-bar').style.width = `${hostPct}%`;
+
+      document.getElementById('pk-host-crown').classList.toggle('hidden', !(h > o));
+      document.getElementById('pk-opp-crown').classList.toggle('hidden', !(o > h));
+    }
+
+    function sendQuickPkVote(side) {
+      if (appState.currentUser.coins < 10) {
+        showToast('Need at least 10 Coins to gift in PK! Top up in Wallet.', 'error');
+        return;
+      }
+      appState.currentUser.coins -= 10;
+      saveState();
+      syncAllUserUI();
+
+      if (side === 'host') {
+        liveState.pkHostScore += 10;
+        if (liveState.isHost) {
+          liveState.earnedThisStream += 10;
+          document.getElementById('host-live-earned').textContent = liveState.earnedThisStream.toLocaleString();
+        }
+      } else {
+        liveState.pkOppScore += 10;
+      }
+      updatePkScoreUI();
+      spawnFloatingHeart();
+    }
+
+    function finishPkBattle() {
+      clearInterval(liveState.pkTimerInterval);
+      const h = liveState.pkHostScore;
+      const o = liveState.pkOppScore;
+      const winnerName = h >= o ? liveState.activeRoom.hostName : liveState.pkOpponent.name;
+      showToast(`Ã°Å¸Ââ€  1v1 PK Finished! WINNER: ${winnerName}!`, 'success');
+      appendSystemChat(`Ã°Å¸Ââ€  1v1 Battle Ended! Winner is ${winnerName} (${Math.max(h, o)} Coins)!`);
+      liveState.isPkActive = false;
+      updateRoomStageLayout();
+    }
+
+    // ==================== GIFT BOX (4 GIFTS PER ROW) & CUSTOM GALLERY VIDEO ====================
+    function renderGiftsGrid() {
+      const grid = document.getElementById('gifts-grid-4col');
+      grid.innerHTML = GIFTS_CATALOG.map(g => {
+        const selected = appState.selectedGiftId === g.id;
+        return `
+          <button type="button" onclick="selectGift('${g.id}')" class="p-2 rounded-2xl border flex flex-col items-center justify-center transition ${selected ? 'bg-pink-500/25 border-neonPink scale-105' : 'bg-white/5 border-white/10 hover:bg-white/10'}">
+            <span class="text-2xl mb-1">${g.emoji}</span>
+            <span class="text-[10px] font-bold text-white truncate w-full text-center">${g.name}</span>
+            <span class="text-[9px] font-extrabold text-amber-400 flex items-center gap-0.5 mt-0.5">
+              <i class="fa-solid fa-coins text-[8px]"></i> ${g.coins}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectGift(id) {
+      appState.selectedGiftId = id;
+      renderGiftsGrid();
+    }
+
+    function openGiftBox() {
+      syncAllUserUI();
+      if (!liveState.activeRoom) {
+        showToast('Pehle live room join karo.', 'error');
+        return;
+      }
+      if (!selectedGiftRecipientUid) {
+        selectedGiftRecipientUid = liveState.activeRoom.hostUid || '';
+      }
+      renderGiftRecipientChoices();
+      document.getElementById('gift-box-drawer').classList.remove('hidden');
+    }
+
+    function closeGiftBox() {
+      document.getElementById('gift-box-drawer').classList.add('hidden');
+    }
+
+    function renderGiftRecipientChoices() {
+      const box = document.getElementById('gift-recipients-list');
+      if (!box || !liveState.activeRoom) return;
+
+      const people = [];
+      const host = {
+        uid: liveState.activeRoom.hostUid,
+        name: liveState.activeRoom.hostName || 'Host',
+        dp: liveState.activeRoom.hostDp || '',
+        isHost: true
+      };
+      if (host.uid) people.push(host);
+
+      roomParticipants.forEach(p => {
+        if (p.uid && !people.some(x => x.uid === p.uid)) {
+          people.push({ uid: p.uid, name: p.name || 'User', dp: p.dp || '', isHost: !!p.isHost });
+        }
+      });
+
+      if (!selectedGiftRecipientUid || !people.some(p => p.uid === selectedGiftRecipientUid)) {
+        selectedGiftRecipientUid = host.uid || people[0]?.uid || '';
+      }
+
+      box.innerHTML = people.map(p => `
+        <button type="button" onclick="selectGiftRecipient('${escapeRoomText(p.uid)}')"
+          class="shrink-0 min-w-[76px] max-w-[86px] flex flex-col items-center gap-1 p-2 rounded-xl border ${selectedGiftRecipientUid === p.uid ? 'border-amber-400 bg-amber-500/15' : 'border-white/10 bg-white/5'}">
+          <img src="${escapeRoomText(p.dp || '')}" class="w-9 h-9 rounded-full object-cover border ${selectedGiftRecipientUid === p.uid ? 'border-amber-300' : 'border-white/20'}" alt="">
+          <span class="w-full text-[9px] font-bold text-white truncate text-center">${escapeRoomText(p.name)}${p.isHost ? ' Ã¢Ëœâ€¦' : ''}</span>
+          ${selectedGiftRecipientUid === p.uid ? '<span class="text-[8px] text-amber-300 font-bold">SELECTED</span>' : ''}
+        </button>
+      `).join('') || '<div class="text-[10px] text-slate-400">Room users abhi load ho rahe hain.</div>';
+    }
+
+    function selectGiftRecipient(uid) {
+      selectedGiftRecipientUid = uid;
+      renderGiftRecipientChoices();
+    }
+
+    function listenRoomGifts(roomId) {
+      if (giftFeedUnsubscribe) giftFeedUnsubscribe();
+      giftFeedInitialised = false;
+      giftFeedUnsubscribe = arenaDb.collection('liveRooms').doc(roomId)
+        .collection('gifts').onSnapshot(snapshot => {
+          if (!giftFeedInitialised) {
+            giftFeedInitialised = true;
+            return; // Do not replay old gifts when a user joins a room.
+          }
+          snapshot.docChanges().forEach(change => {
+            if (change.type !== 'added') return;
+            const giftEvent = change.doc.data();
+            const gift = {
+              name: giftEvent.giftName || 'Gift',
+              emoji: giftEvent.emoji || 'Ã°Å¸Å½Â',
+              coins: Number(giftEvent.coins) || 0,
+              receiverCoins: Number(giftEvent.receiverCoins) || 0
+            };
+            const sender = {
+              uid: giftEvent.senderUid || '',
+              name: giftEvent.senderName || 'User',
+              dp: giftEvent.senderDp || ''
+            };
+            const receiver = {
+              uid: giftEvent.receiverUid || '',
+              name: giftEvent.receiverName || 'User',
+              dp: giftEvent.receiverDp || ''
+            };
+
+            triggerFullRoomGiftAnimation(sender, receiver, gift);
+            appendSystemChat(`Ã°Å¸Å½Â ${sender.name} sent ${gift.name} to ${receiver.name}!`);
+
+          });
+        }, error => {
+          console.error('Room gift listener error:', error);
+          showToast('Gifts sab users ko show nahi ho rahe. Firestore gifts rules check karo.', 'error');
+        });
+    }
+
+    function handleCustomGiftVideoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const videoUrl = URL.createObjectURL(file);
+      appState.customGiftVideoUrl = videoUrl;
+      document.getElementById('custom-video-badge').classList.remove('hidden');
+      showToast('Gallery video attached for Gift Animations!', 'success');
+    }
+
+    function clearCustomGiftVideo() {
+      appState.customGiftVideoUrl = null;
+      document.getElementById('custom-video-badge').classList.add('hidden');
+    }
+
+    async function sendSelectedGift() {
+      const gift = GIFTS_CATALOG.find(g => g.id === appState.selectedGiftId);
+      if (!gift || !liveState.activeRoom || !arenaAuth.currentUser) return;
+      if (appState.currentUser.coins < gift.coins) {
+        showToast(`Not enough coins for ${gift.name} (${gift.coins} Coins)! Please top up.`, 'error');
+        return;
+      }
+
+      const people = [{
+        uid: liveState.activeRoom.hostUid,
+        name: liveState.activeRoom.hostName || 'Host',
+        dp: liveState.activeRoom.hostDp || ''
+      }, ...roomParticipants.map(p => ({ uid: p.uid || p.id, name: p.name || 'User', dp: p.dp || '' }))];
+      const receiver = people.find(p => p.uid === selectedGiftRecipientUid) || people[0];
+      if (!receiver?.uid) {
+        showToast('Gift receiver select nahi hua. Dobara try karo.', 'error');
+        return;
+      }
+
+      const sendButton = document.querySelector('#gift-box-drawer button[onclick="sendSelectedGift()"]');
+      if (sendButton) { sendButton.disabled = true; sendButton.textContent = 'Sending...'; }
+      try {
+        const result = await secureApi('/gift', {
+          roomId: liveState.activeRoom.id,
+          receiverUid: receiver.uid,
+          giftId: gift.id
+        });
+        appState.currentUser.coins = result.senderBalance;
+        const uIdx = appState.users.findIndex(u => u.uid === arenaAuth.currentUser.uid || u.id === arenaAuth.currentUser.uid);
+        if (uIdx >= 0) appState.users[uIdx].coins = result.senderBalance;
+        saveState();
+        syncAllUserUI();
+        closeGiftBox();
+        showToast(`${gift.name} sent! Receiver ko ${result.receiverCoins} coins mile.`, 'success');
+      } catch (error) {
+        console.error('Gift send error:', error);
+        showToast(error.message || 'Gift send nahi hua.', 'error');
+      } finally {
+        if (sendButton) { sendButton.disabled = false; sendButton.textContent = 'Send Gift Now'; }
+      }
+    }
+
+    function triggerFullRoomGiftAnimation(sender, receiver, gift) {
+      const banner = document.getElementById('gift-side-banner');
+      const videoPlayer = document.getElementById('custom-gift-video-player');
+      const defaultVisual = document.getElementById('default-gift-visual');
+
+      document.getElementById('gift-banner-sender-dp').src = sender.dp || '';
+      document.getElementById('gift-banner-receiver-dp').src = receiver.dp || '';
+      document.getElementById('gift-banner-text').textContent = `${sender.name} sent ${gift.name} to ${receiver.name}`;
+      document.getElementById('gift-banner-coins').textContent = `${gift.coins.toLocaleString()} Coins`;
+      document.getElementById('gift-banner-emoji').textContent = gift.emoji;
+
+      banner.classList.remove('hidden', 'animate-gift-banner');
+      void banner.offsetWidth;
+      banner.classList.add('animate-gift-banner');
+
+      // Local custom video is only available on the device that uploaded it.
+      if (appState.customGiftVideoUrl) {
+        defaultVisual.classList.add('hidden');
+        videoPlayer.src = appState.customGiftVideoUrl;
+        videoPlayer.classList.remove('hidden');
+        videoPlayer.currentTime = 0;
+        videoPlayer.play().catch(() => {});
+        setTimeout(() => {
+          videoPlayer.pause();
+          videoPlayer.classList.add('hidden');
+          banner.classList.add('hidden');
+        }, 4600);
+      } else {
+        videoPlayer.classList.add('hidden');
+        document.getElementById('gift-visual-emoji').textContent = gift.emoji;
+        document.getElementById('gift-visual-label').textContent = `${gift.name} Ã¢â‚¬Â¢ ${gift.coins} COINS`;
+        defaultVisual.classList.remove('hidden', 'animate-lion-run');
+        void defaultVisual.offsetWidth;
+        defaultVisual.classList.add('animate-lion-run');
+        setTimeout(() => {
+          defaultVisual.classList.add('hidden');
+          banner.classList.add('hidden');
+        }, 4400);
+      }
+    }
+
+    // ==================== CHAT, HEARTS & END STREAM EARNINGS CREDIT ====================
+    async function sendLiveChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('live-chat-input');
+      const messageText = input.value.trim();
+      if (!messageText || !liveState.activeRoom || !arenaAuth.currentUser) return;
+      if (messageText.length > 300) {
+        showToast('Chat message 300 characters se chhota rakho.', 'error');
+        return;
+      }
+      input.value = '';
+      try {
+        await arenaDb.collection('liveRooms').doc(liveState.activeRoom.id)
+          .collection('chat').add({
+            senderUid: arenaAuth.currentUser.uid,
+            senderName: appState.currentUser.name || 'User',
+            text: messageText,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+      } catch (error) {
+        console.error('Live chat send error:', error);
+        input.value = messageText;
+        showToast('Message send nahi hua. Firestore chat rules check karo.', 'error');
+      }
+    }
+
+    function listenRoomChat(roomId) {
+      if (chatFeedUnsubscribe) chatFeedUnsubscribe();
+      let firstSnapshot = true;
+      chatFeedUnsubscribe = arenaDb.collection('liveRooms').doc(roomId)
+        .collection('chat').orderBy('createdAt', 'asc').limitToLast(100)
+        .onSnapshot(snapshot => {
+          const box = document.getElementById('live-chat-messages');
+          if (firstSnapshot) {
+            box.innerHTML = '';
+            firstSnapshot = false;
+            snapshot.docs.forEach(doc => renderRoomChatMessage(doc.data()));
+          } else {
+            snapshot.docChanges().forEach(change => {
+              if (change.type === 'added') renderRoomChatMessage(change.doc.data());
+            });
+          }
+        }, error => {
+          console.error('Room chat listener error:', error);
+          showToast('Live chat load nahi ho rahi. Firestore chat rules check karo.', 'error');
+        });
+    }
+
+    function renderRoomChatMessage(message) {
+      const box = document.getElementById('live-chat-messages');
+      const row = document.createElement('div');
+      row.className = 'mb-1';
+      const bubble = document.createElement('div');
+      bubble.className = 'inline-block px-3 py-1.5 rounded-2xl bg-black/55 backdrop-blur-md border border-white/10 text-xs';
+      const name = document.createElement('span');
+      name.className = 'font-bold text-pink-400 mr-1';
+      name.textContent = `${message.senderName || 'User'}:`;
+      const body = document.createElement('span');
+      body.className = 'text-white';
+      body.textContent = message.text || '';
+      bubble.append(name, body);
+      row.appendChild(bubble);
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendSystemChat(msg) {
+      const chatBox = document.getElementById('live-chat-messages');
+      const row = document.createElement('div');
+      row.className = 'inline-block px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/30 text-[11px] font-semibold text-amber-200';
+      row.textContent = msg;
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function spawnFloatingHeart() {
+      const roomScreen = document.getElementById('screen-live-room');
+      const heart = document.createElement('div');
+      const emojis = ['Ã¢ÂÂ¤Ã¯Â¸Â', 'Ã°Å¸â€™â€“', 'Ã°Å¸â€Â¥', 'Ã°Å¸â€™Å“', 'Ã¢Å“Â¨'];
+      heart.className = 'floating-heart text-2xl';
+      heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      heart.style.right = `${18 + Math.random() * 28}px`;
+      roomScreen.appendChild(heart);
+      setTimeout(() => heart.remove(), 2200);
+    }
+
+    function toggleFollowHost() {
+      const btn = document.getElementById('room-follow-btn');
+      btn.textContent = btn.textContent === 'Follow' ? 'Following Ã¢Å“â€œ' : 'Follow';
+      btn.classList.toggle('bg-white/20');
+    }
+
+    function leaveOrEndRoom(silent = false) {
+      clearInterval(liveState.pkTimerInterval);
+      document.getElementById('screen-live-room').classList.add('hidden');
+      document.getElementById('screen-live-room').classList.remove('flex');
+
+      // When Host ends the live stream, credit all earned gift coins to their Wallet Balance & Coins!
+      if (liveState.isHost) {
+        const earned = liveState.earnedThisStream;
+        appState.currentUser.coins += earned;
+        const uIdx = appState.users.findIndex(u => u.id === appState.currentUser.id);
+        if (uIdx !== -1) appState.users[uIdx].coins = appState.currentUser.coins;
+        saveState();
+        syncAllUserUI();
+
+        if (!silent) {
+          document.getElementById('summary-earned-coins').textContent = `+${earned.toLocaleString()} Coins`;
+          document.getElementById('summary-earned-pkr').textContent = `+${(earned * COIN_TO_PKR).toFixed(2)} PKR`;
+          document.getElementById('modal-end-summary').classList.remove('hidden');
+          document.getElementById('modal-end-summary').classList.add('flex');
+        }
+      }
+    }
+
+    function closeEndSummaryModal() {
+      document.getElementById('modal-end-summary').classList.add('hidden');
+      document.getElementById('modal-end-summary').classList.remove('flex');
+    }
+
+    // ==================== 7. HIDDEN OWNER ADMIN PANEL ====================
+    function openAdminPanel() {
+      document.getElementById('screen-admin-panel').classList.remove('hidden');
+      document.getElementById('screen-admin-panel').classList.add('flex');
+      switchAdminTab('requests');
+    }
+
+    function closeAdminPanel() {
+      document.getElementById('screen-admin-panel').classList.add('hidden');
+      document.getElementById('screen-admin-panel').classList.remove('flex');
+      syncAllUserUI();
+    }
+
+    function switchAdminTab(tab) {
+      ['requests', 'users', 'withdrawals'].forEach(t => {
+        document.getElementById(`admin-view-${t}`).classList.add('hidden');
+        document.getElementById(`admintab-${t}`).className = 'py-2 rounded-xl bg-white/5 text-slate-300 font-bold text-[11px]';
+      });
+      document.getElementById(`admin-view-${tab}`).classList.remove('hidden');
+      document.getElementById(`admintab-${tab}`).className = 'py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-[11px]';
+
+      if (tab === 'requests') renderAdminRequests();
+      if (tab === 'users') renderAdminUsers();
+      if (tab === 'withdrawals') renderAdminWithdrawals();
+    }
+
+    function renderAdminRequests() {
+      const container = document.getElementById('admin-view-requests');
+      if (appState.purchaseRequests.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-slate-400 py-10">No EasyPaisa coin purchase requests yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = appState.purchaseRequests.map(req => `
+        <div class="glass rounded-2xl p-3.5 border border-white/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-white">${req.userName} <span class="text-slate-400">(${req.userId})</span></div>
+              <div class="text-[10px] text-slate-400">${req.createdAt}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${req.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' : req.status === 'rejected' ? 'bg-red-500/20 text-red-300' : 'bg-amber-500/20 text-amber-300'}">${req.status}</span>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-black/50 text-xs flex items-center justify-between">
+            <span class="text-amber-400 font-extrabold">Ã°Å¸Âªâ„¢ ${req.coins} Coins</span>
+            <span class="text-emerald-400 font-bold">${req.pkr} PKR ($${req.usd})</span>
+          </div>
+
+          <div class="text-xs text-slate-300">EasyPaisa TID: <b class="text-white">${req.tid}</b></div>
+          ${req.screenshot ? `<img src="${req.screenshot}" class="max-h-40 rounded-xl border border-white/15 object-contain" alt="Payment Proof" />` : ''}
+
+          ${req.status === 'pending' ? `
+            <div class="flex gap-2 pt-1">
+              <button onclick="approveCoinRequest('${req.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Approve & Send Coins</button>
+              <button onclick="rejectCoinRequest('${req.id}')" class="px-3 py-2 rounded-xl bg-red-500/20 text-red-300 font-bold text-xs">Reject</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function approveCoinRequest(reqId) {
+      const req = appState.purchaseRequests.find(r => r.id === reqId);
+      if (!req || req.status !== 'pending') return;
+      req.status = 'approved';
+
+      const user = appState.users.find(u => u.id === req.userId);
+      if (user) {
+        user.coins += req.coins;
+        if (appState.currentUser && appState.currentUser.id === user.id) {
+          appState.currentUser.coins = user.coins;
+        }
+      }
+      saveState();
+      renderAdminRequests();
+      showToast(`Sent ${req.coins} Coins to ${req.userName}!`, 'success');
+    }
+
+    function rejectCoinRequest(reqId) {
+      const req = appState.purchaseRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = 'rejected';
+      saveState();
+      renderAdminRequests();
+    }
+
+    function renderAdminUsers() {
+      const container = document.getElementById('admin-view-users');
+      container.innerHTML = appState.users.map(u => `
+        <div class="glass rounded-2xl p-3 border border-white/10 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <img src="${u.dp}" class="w-10 h-10 rounded-full object-cover" />
+            <div>
+              <div class="text-xs font-bold text-white">${u.name}</div>
+              <div class="text-[10px] text-amber-400 font-semibold">${u.coins} Coins (${(u.coins * COIN_TO_PKR).toFixed(1)} PKR)</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="number" id="admin-add-input-${u.id}" placeholder="Coins" class="w-20 px-2 py-1.5 rounded-lg bg-black/60 border border-white/15 text-xs text-white" />
+            <button onclick="adminDirectSendCoins('${u.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-xs">+ Send</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function adminDirectSendCoins(userId) {
+      const input = document.getElementById(`admin-add-input-${userId}`);
+      const amt = parseInt(input.value, 10);
+      if (!amt || amt <= 0) {
+        showToast('Enter valid coins amount', 'error');
+        return;
+      }
+      const user = appState.users.find(u => u.id === userId);
+      if (user) {
+        user.coins += amt;
+        if (appState.currentUser && appState.currentUser.id === user.id) {
+          appState.currentUser.coins = user.coins;
+        }
+        saveState();
+        renderAdminUsers();
+        showToast(`Added ${amt} Coins to ${user.name}!`, 'success');
+      }
+    }
+
+    function renderAdminWithdrawals() {
+      const container = document.getElementById('admin-view-withdrawals');
+      if (appState.withdrawRequests.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-slate-400 py-10">No withdrawal requests yet.</div>`;
+        return;
+      }
+      container.innerHTML = appState.withdrawRequests.map(w => `
+        <div class="glass rounded-2xl p-3.5 border border-white/10 space-y-1.5 text-xs">
+          <div class="flex justify-between font-bold">
+            <span class="text-white">${w.userName} (${w.userId})</span>
+            <span class="text-emerald-400">${w.pkr} PKR</span>
+          </div>
+          <div class="text-slate-300">Coins: <b class="text-amber-400">${w.coins}</b> Ã¢â‚¬Â¢ ${w.method}</div>
+          <div class="text-slate-400">Account: <b class="text-white">${w.holder} (${w.account})</b></div>
+          <div class="text-[10px] text-slate-500">${w.date}</div>
+        </div>
+      `).join('');
+    }
+  
+    // ==================== REAL-TIME FIRESTORE ROOM DIRECTORY ====================
+    const ARENA_AGORA_APP_ID = '1c4de9ccf0264a79998c5ed363098bdb';
+    let agoraClient = null;
+    let agoraMicTrack = null;
+    let currentRoomDocId = null;
+    let currentParticipantRef = null;
+    let participantsUnsubscribe = null;
+    let giftFeedUnsubscribe = null;
+    let chatFeedUnsubscribe = null;
+    let giftFeedInitialised = false;
+    let selectedGiftRecipientUid = null;
+    let roomDocUnsubscribe = null;
+    let roomFeedUnsubscribe = null;
+    let heartbeatTimer = null;
+    let roomParticipants = [];
+    let localMicGranted = false;
+    let localMicMuted = true;
+
+    function escapeRoomText(value) {
+      return String(value || '').replace(/[&<>"']/g, ch => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[ch]));
+    }
+
+    function startRoomFeed() {
+      if (roomFeedUnsubscribe) roomFeedUnsubscribe();
+      roomFeedUnsubscribe = arenaDb.collection('liveRooms').where('active', '==', true)
+        .onSnapshot(snapshot => {
+          const now = Date.now();
+          liveState.firestoreRooms = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+            .filter(room => {
+              const hb = room.lastHeartbeat?.toDate ? room.lastHeartbeat.toDate().getTime() : 0;
+              return room.hostUid === arenaAuth.currentUser?.uid || !hb || (now - hb < 90000);
+            })
+            .sort((a,b) => {
+              const at = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+              const bt = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+              return bt - at;
+            });
+          renderLiveRooms('all');
+        }, error => {
+          console.error('Live room feed error:', error);
+          document.getElementById('rooms-grid').innerHTML =
+            '<div class="col-span-2 text-center py-10 text-xs text-red-300">Live rooms load nahi ho rahe. Firestore rules check karo.</div>';
+        });
+    }
+
+    function stopRoomFeed() {
+      if (roomFeedUnsubscribe) roomFeedUnsubscribe();
+      roomFeedUnsubscribe = null;
+      liveState.firestoreRooms = [];
+    }
+
+    async function leaveOrEndRoom(silent = false) {
+      const wasHost = liveState.isHost;
+      const roomId = currentRoomDocId;
+      let earned = 0;
+
+      clearInterval(liveState.pkTimerInterval);
+      try {
+        if (wasHost && roomId) {
+          const result = await secureApi('/end-live', { roomId });
+          earned = Number(result.totalEarnedCoins) || 0;
+          appState.currentUser.coins = Number(result.balance);
+          const uIdx = appState.users.findIndex(u => u.uid === arenaAuth.currentUser.uid || u.id === arenaAuth.currentUser.uid);
+          if (uIdx >= 0) appState.users[uIdx].coins = appState.currentUser.coins;
+          saveState();
+          syncAllUserUI();
+        }
+      } catch (error) {
+        console.error('End live error:', error);
+        showToast(error.message || 'Live end nahi ho saka. Internet check karo.', 'error');
+        return;
+      }
+
+      await cleanupVoiceConnection(false);
+      document.getElementById('screen-live-room').classList.add('hidden');
+      document.getElementById('screen-live-room').classList.remove('flex');
+
+      if (wasHost && !silent) {
+        document.getElementById('summary-earned-coins').textContent = `+${earned.toLocaleString()} Coins`;
+        document.getElementById('summary-earned-pkr').textContent = `+${(earned * COIN_TO_PKR).toFixed(2)} PKR`;
+        document.getElementById('modal-end-summary').classList.remove('hidden');
+        document.getElementById('modal-end-summary').classList.add('flex');
+      }
+
+      liveState.activeRoom = null;
+      liveState.isHost = false;
+      liveState.earnedThisStream = 0;
+      if (roomId) renderLiveRooms('all');
+    }
+
+    // Keep all live sessions audio-only; legacy PK/video/demo actions are disabled.
+    function selectGoLiveMode() { liveState.goLiveSelectedMode = 'guest'; }
+    function toggleGuestMode() { showToast('ARENA LIVE is audio-only. Camera is disabled.', 'info'); }
+    function openBattleModal() { showToast('PK battle is not enabled in this voice-only build.', 'info'); }
+    function changeSeatCount() {}
+    function renderGuestSeats() { renderVoiceParticipants(); }
+    function openSeatManageModal() { showToast('Host mic permissions are managed in the Mic Controls panel.', 'info'); }
+    function assignGuestToSeat() {}
+    function kickUserFromSeat() { showToast('Room access controls will be added with server-side moderation.', 'info'); }
+
+</script>
+</body>
+</html>
+
+
+
+
+
+
